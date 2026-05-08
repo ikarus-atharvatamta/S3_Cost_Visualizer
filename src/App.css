@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Sora:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Dark theme colors */
+  --bg: #000000;
+  --surface: #0e0e0e;
+  --surface-2: #161616;
+  --line: #1f1f1f;
+  --line-strong: #2a2a2a;
+  --text: #f5f5f5;
+  --text-2: #a8a8a8;
+  --text-3: #6c6c6c;
+
+  /* Accent colors */
+  --lime: #c8ff3e;
+  --lime-soft: rgba(200, 255, 62, 0.18);
+  --orange: #ff8a1a;
+  --orange-soft: rgba(255, 138, 26, 0.18);
+  --pink: #ff3e9d;
+  --pink-soft: rgba(255, 62, 157, 0.18);
+  --violet: #b794ff;
+  --violet-soft: rgba(183, 148, 255, 0.18);
+
+  /* Border radius */
+  --radius-card: 28px;
+  --radius-pill: 999px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  background: radial-gradient(1200px 600px at 80% -10%, rgba(200, 255, 62, 0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(255, 138, 26, 0.05), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'Sora', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  height: 100vh;
+}
+
+#root {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-3);
+}

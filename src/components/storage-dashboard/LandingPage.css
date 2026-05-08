@@ -1,0 +1,163 @@
+.landing-page {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 18px;
+  height: 100%;
+  width: 100%;
+}
+
+.page-header {
+  grid-row: 1;
+}
+
+.page-title {
+  font-family: 'Archivo', sans-serif;
+  font-weight: 900;
+  font-size: clamp(32px, 3.4vw, 48px);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin: 0 0 8px 0;
+  line-height: 0.95;
+  color: var(--text);
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  grid-row: 2;
+  height: 40vh;
+}
+
+.data-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.data-card.full-height {
+  grid-row: 3;
+  grid-column: 1 / -1;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+  background: var(--surface-2);
+}
+
+.card-title {
+  font-family: 'Archivo', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0;
+  color: var(--text-2);
+}
+
+.table-container {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table thead {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.data-table th {
+  text-align: left;
+  padding: 14px 18px;
+  font-weight: 600;
+  color: var(--text-3);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-right: 1px solid var(--line);
+  font-family: 'Archivo', sans-serif;
+}
+
+.data-table th:last-child {
+  border-right: none;
+}
+
+.data-table tbody tr {
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.data-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.data-table tbody tr.active {
+  background: var(--lime-soft);
+}
+
+.data-table td {
+  padding: 14px 18px;
+  color: var(--text);
+  border-right: 1px solid var(--line);
+}
+
+.data-table td:last-child {
+  border-right: none;
+}
+
+.table-name {
+  color: var(--lime);
+  font-weight: 600;
+}
+
+.data-table tbody tr:hover .table-name {
+  color: #fff;
+}
+
+.table-date {
+  color: var(--text-2);
+}
+
+.search-input {
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'Sora', sans-serif;
+  transition: all 0.18s ease;
+  min-width: 250px;
+}
+
+.search-input::placeholder {
+  color: var(--text-3);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 8px rgba(200, 255, 62, 0.3);
+}

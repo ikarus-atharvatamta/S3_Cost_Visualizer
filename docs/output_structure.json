@@ -1,0 +1,519 @@
+{
+  "1nFb7OIZGQR2GsvZtVIB": {
+    "name": "Iron Dome",
+    "directories": {
+      "Gnwf4AQ3fRnyg5iUJjEf": {
+        "name": "Glamping Domes",
+        "projects": {
+          "281fd787-b4bf-4b20-a5f6-77040db8fc70": {
+            "name": "6m/20'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-281fd787-b4bf-4b20-a5f6-77040db8fc70-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/de2e343e-c929-4ed2-845e-1b947d390376Aluminum Empty_V2-v-0-v-Aluminum Empty_V2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/de2e343e-c929-4ed2-845e-1b947d390376PVC Empty_V2-v-0-v-PVC Empty_V2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70Aluminum_No_Skylight-v-0-v-Aluminum_No_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70Aluminum_with_Skylight-v-0-v-Aluminum_with_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70Aluminum_with_Skylight_and_Electric_opener-v-0-v-Aluminum_with_Skylight_and_Electric_opener.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70Basic Aluminum-v-0-v-Basic Aluminum.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70Deluxe-v-0-v-Deluxe.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70Double pane glass Panorama window upgrade-v-0-v-Double pane glass Panorama window upgrade.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70PVC Panorama Window-v-0-v-PVC Panorama Window.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70Basic-v-0-v-Basic.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70Basic PVC_V5-v-0-v-Basic PVC_V5.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70PVC_No_Skylight_V5-v-0-v-PVC_No_Skylight_V5.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70PVC_with_Skylight_V5-v-0-v-PVC_with_Skylight_V5.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70PVC_with_Skylight_and_Electric_opener_V5-v-0-v-PVC_with_Skylight_and_Electric_opener_V5.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/281fd787-b4bf-4b20-a5f6-77040db8fc70Frame 6m-v-0-v-Frame 6m.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/5m16.webp.webp",
+                "https://view.ikarusdelta.com/product?id=49fa695b-6cb3-4755-86f9-5dbf55050b9d",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/6m20.webp.webp",
+                "https://view.ikarusdelta.com/product?id=281fd787-b4bf-4b20-a5f6-77040db8fc70",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/7m23.webp.webp",
+                "https://view.ikarusdelta.com/product?id=129dd685-a8b6-4260-a950-8e433cf21c1e",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/8m26.webp.webp",
+                "https://view.ikarusdelta.com/product?id=2ce28928-33c4-4632-b3e3-280c3b6bef8b",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/9m30.webp.webp",
+                "https://view.ikarusdelta.com/product?id=654c8556-5585-4051-87e9-343a405f9a3e",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/10m33.webp.webp",
+                "https://view.ikarusdelta.com/product?id=82ecebd0-08ab-4353-ab5c-f6596ff7eb72",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Basic.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Deluxe.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/No Panormic Window.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Double pane Panorminc Window.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Aluminium Roof.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/No light PVC.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Side window PVC.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Skylight top PVC.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/No light Aluminium.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Side window Aluminium.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Skylight top Aluminium.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/Phoenix Domes Logo.png.png"
+              ]
+            }
+          },
+          "129dd685-a8b6-4260-a950-8e433cf21c1e": {
+            "name": "7m/23'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-129dd685-a8b6-4260-a950-8e433cf21c1e-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1ePVC_with_Skylight_and_Electric_opener-v-0-v-PVC_with_Skylight_and_Electric_opener.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1ePVC_with_Skylight-v-0-v-PVC_with_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1ePVC_No_Skylight-v-0-v-PVC_No_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1eBasic PVC-v-0-v-Basic PVC.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1eBasic-v-0-v-Basic.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1eBasic Aluminum-v-0-v-Basic Aluminum.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1eAluminum_with_Skylight_and_Electric_opener-v-0-v-Aluminum_with_Skylight_and_Electric_opener.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1eAluminum_with_Skylight-v-0-v-Aluminum_with_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1eAluminum_No_Skylight-v-0-v-Aluminum_No_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1eDouble pane glass Panorama window upgrade-v-0-v-Double pane glass Panorama window upgrade.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1ePVC Panorama Window-v-0-v-PVC Panorama Window.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1eDeluxe-v-0-v-Deluxe.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/129dd685-a8b6-4260-a950-8e433cf21c1eFrame 7 meter-v-0-v-Frame 7 meter.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          },
+          "2ce28928-33c4-4632-b3e3-280c3b6bef8b": {
+            "name": "8m/26'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-2ce28928-33c4-4632-b3e3-280c3b6bef8b-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bAluminum_No_Skylight-v-0-v-Aluminum_No_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bAluminum_with_Skylight-v-0-v-Aluminum_with_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bAluminum_with_Skylight_and_Electric_opener-v-0-v-Aluminum_with_Skylight_and_Electric_opener.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bBasic Aluminum-v-0-v-Basic Aluminum.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bDeluxe-v-0-v-Deluxe.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bDouble pane glass Panorama window upgrade-v-0-v-Double pane glass Panorama window upgrade.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bPVC Panorama Window-v-0-v-PVC Panorama Window.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bPVC_No_Skylight-v-0-v-PVC_No_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bPVC_with_Skylight-v-0-v-PVC_with_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bPVC_with_Skylight_and_Electric_opener-v-0-v-PVC_with_Skylight_and_Electric_opener.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bBasic PVC-v-0-v-Basic PVC.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bBasic-v-0-v-Basic.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/2ce28928-33c4-4632-b3e3-280c3b6bef8bFrame 8 meter-v-0-v-Frame 8 meter.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          },
+          "654c8556-5585-4051-87e9-343a405f9a3e": {
+            "name": "9m/30'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-654c8556-5585-4051-87e9-343a405f9a3e-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3eAluminum_No_Skylight-v-0-v-Aluminum_No_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3eAluminum_with_Skylight-v-0-v-Aluminum_with_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3eAluminum_with_Skylight_and_Electric_opener-v-0-v-Aluminum_with_Skylight_and_Electric_opener.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3eBasic Aluminum-v-0-v-Basic Aluminum.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3eBasic PVC-v-0-v-Basic PVC.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3eBasic-v-0-v-Basic.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3eDeluxe-v-0-v-Deluxe.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3eDouble pane glass Panorama window upgrade-v-0-v-Double pane glass Panorama window upgrade.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3ePVC Panorama Window-v-0-v-PVC Panorama Window.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3ePVC_No_Skylight V3-v-0-v-PVC_No_Skylight V3.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3ePVC_with_Skylight V3-v-0-v-PVC_with_Skylight V3.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3ePVC_with_Skylight_and_Electric_opener V3-v-0-v-PVC_with_Skylight_and_Electric_opener V3.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/654c8556-5585-4051-87e9-343a405f9a3eFrame 9 meter V2-v-0-v-Frame 9 meter V2.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          },
+          "82ecebd0-08ab-4353-ab5c-f6596ff7eb72": {
+            "name": "10m/33'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-82ecebd0-08ab-4353-ab5c-f6596ff7eb72-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72Aluminum_No_Skylight-v-0-v-Aluminum_No_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72Aluminum_with_Skylight-v-0-v-Aluminum_with_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72Aluminum_with_Skylight_and_Electric_opener-v-0-v-Aluminum_with_Skylight_and_Electric_opener.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72PVC_with_Skylight_and_Electric_opener-v-0-v-PVC_with_Skylight_and_Electric_opener.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72PVC_with_Skylight-v-0-v-PVC_with_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72PVC_No_Skylight-v-0-v-PVC_No_Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72Basic PVC-v-0-v-Basic PVC.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72Basic Aluminum-v-0-v-Basic Aluminum.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72PVC Panorama Window-v-0-v-PVC Panorama Window.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72Double pane glass Panorama window upgrade-v-0-v-Double pane glass Panorama window upgrade.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72Basic-v-0-v-Basic.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72Deluxe V2-v-0-v-Deluxe V2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/82ecebd0-08ab-4353-ab5c-f6596ff7eb72Frame 10 meter V2-v-0-v-Frame 10 meter V2.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          },
+          "90d7680a-a44a-4156-b06b-d3e1c6361d28": {
+            "name": "test",
+            "assets": {
+              "previewImage": null,
+              "modelSrc": [],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          },
+          "49fa695b-6cb3-4755-86f9-5dbf55050b9d": {
+            "name": "5m/16'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-49fa695b-6cb3-4755-86f9-5dbf55050b9d-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dFrame_5meter_V2-v-0-v-Frame_5meter_V2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dBasic Empty-v-0-v-Basic Empty.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dBasic_PVC-v-0-v-Basic_PVC.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dBasic_Aluminum-v-0-v-Basic_Aluminum.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dAluminum_No_Skylight_V1-v-0-v-Aluminum_No_Skylight_V1.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dPVC_No_Skylight_V1-v-0-v-PVC_No_Skylight_V1.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dDeluxe_V1-v-0-v-Deluxe_V1.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dPVC with Open Skylight-v-0-v-PVC with Open Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dPVC with Skylight-v-0-v-PVC with Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dAluminum with Open Skylight-v-0-v-Aluminum with Open Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dAluminum with Skylight-v-0-v-Aluminum with Skylight.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dDouble Pane Upgrade Frame Rectangular-v-0-v-Double Pane Upgrade Frame Rectangular.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/49fa695b-6cb3-4755-86f9-5dbf55050b9dPanorama window single pane V5-v-0-v-Panorama window single pane V5.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          }
+        }
+      },
+      "RdT4vYLB0c2PPQ8jSbp2": {
+        "name": "Glass Domes",
+        "projects": {
+          "594222c0-3fb0-4ba5-9e90-d8dae2692483": {
+            "name": "8m/26'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-594222c0-3fb0-4ba5-9e90-d8dae2692483-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5FULL Glass Empty-v-0-v-FULL Glass Empty.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483FULL Glass Curtain-v-0-v-FULL Glass Curtain.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Single Pane Glass for Layout 2-v-0-v-Single Pane Glass for Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Single Pane Glass with 2 Windows-v-0-v-Single Pane Glass with 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Single Pane Glass with 3 Windows-v-0-v-Single Pane Glass with 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae26924832 Windows-v-0-v-2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483ACP Layout 2-v-0-v-ACP Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Aluminum INT 2 Windows-v-0-v-Aluminum INT 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Aluminum INT 3 Windows-v-0-v-Aluminum INT 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Aluminum INT Layout 2-v-0-v-Aluminum INT Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Base-v-0-v-Base.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Birch Wood 2 Windows-v-0-v-Birch Wood 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Birch Wood 3 Windows-v-0-v-Birch Wood 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Birch Wood Layout 2-v-0-v-Birch Wood Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Double Pane Glass for Layout 2-v-0-v-Double Pane Glass for Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Double Pane Glass with 2 Windows-v-0-v-Double Pane Glass with 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Double Pane Glass with 3 Windows-v-0-v-Double Pane Glass with 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae26924833 Windows V2-v-0-v-3 Windows V2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483Curtain ACP 8m-v-0-v-Curtain ACP 8m.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/594222c0-3fb0-4ba5-9e90-d8dae2692483ACP Layout 2 V2-v-0-v-ACP Layout 2 V2.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": [
+                "http://view.ikarusdelta.com/product?id=440a1eff-85ed-41f7-8a9d-e5b523c3fbf5",
+                "http://view.ikarusdelta.com/product?id=f9cdba78-a413-431c-ae37-b9c43bc3558f",
+                "http://view.ikarusdelta.com/product?id=8267fe98-2e04-451d-abf7-ffab4cc8d4c5",
+                "http://view.ikarusdelta.com/product?id=594222c0-3fb0-4ba5-9e90-d8dae2692483",
+                "http://view.ikarusdelta.com/product?id=cb9cbb8f-02cc-4314-8677-8078c73dc6df",
+                "http://view.ikarusdelta.com/product?id=370e641c-1ed3-4072-b92e-237680a1c8ce",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Glass Panel.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Aluminium Panel.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Triangular windows.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Single Pane.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Double Pane.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/no panel.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/interior Al Paneling.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/Birch Interior Paneling.png.png",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/icons/ChatGPT Image Jan 16, 2026, 07_30_36 PM.png.png"
+              ]
+            }
+          },
+          "cb9cbb8f-02cc-4314-8677-8078c73dc6df": {
+            "name": "9m/30'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-cb9cbb8f-02cc-4314-8677-8078c73dc6df-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fFull Glass Empty-v-0-v-Full Glass Empty.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6df3 Windows-v-0-v-3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6df4 Windows-v-0-v-4 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfBase-v-0-v-Base.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfBirch Wood 3 Window-v-0-v-Birch Wood 3 Window.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfBirch Wood 4 Window-v-0-v-Birch Wood 4 Window.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfBirch Wood Layout 2-v-0-v-Birch Wood Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfCurtain Full Glass-v-0-v-Curtain Full Glass.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfDouble Pane Glass for Layout2-v-0-v-Double Pane Glass for Layout2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfDouble Pane with 3 Windows-v-0-v-Double Pane with 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfDouble Pane with 4 Windows-v-0-v-Double Pane with 4 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfSingle Pane Glass for Layout2-v-0-v-Single Pane Glass for Layout2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfSingle Pane with 3 Windows-v-0-v-Single Pane with 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfSingle Pane with 4 Windows-v-0-v-Single Pane with 4 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfAluminum Interior 3 Windows-v-0-v-Aluminum Interior 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfAluminum Interior 4 Windows-v-0-v-Aluminum Interior 4 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfAluminum Interior Layout 2-v-0-v-Aluminum Interior Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfACP Layout 2-v-0-v-ACP Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfCurtain ACP 9m-v-0-v-Curtain ACP 9m.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/cb9cbb8f-02cc-4314-8677-8078c73dc6dfACP Layout 2 V2-v-0-v-ACP Layout 2 V2.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          },
+          "370e641c-1ed3-4072-b92e-237680a1c8ce": {
+            "name": "10m/33'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-370e641c-1ed3-4072-b92e-237680a1c8ce-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ce3 Windows-v-0-v-3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ce4 Windows-v-0-v-4 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceACP Layout 2-v-0-v-ACP Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceAluminum Interior 3 Windows-v-0-v-Aluminum Interior 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceAluminum Interior 4 Windows-v-0-v-Aluminum Interior 4 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceAluminum Interior Layout 2-v-0-v-Aluminum Interior Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceBase-v-0-v-Base.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceBirch Wood 3 Window-v-0-v-Birch Wood 3 Window.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceBirch Wood 4 Window-v-0-v-Birch Wood 4 Window.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceBirch Wood Layout 2-v-0-v-Birch Wood Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceCurtain Full Glass-v-0-v-Curtain Full Glass.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceDouble Pane Glass for Layout2-v-0-v-Double Pane Glass for Layout2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceDouble Pane with 3 Windows-v-0-v-Double Pane with 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceDouble Pane with 4 Windows-v-0-v-Double Pane with 4 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceSingle Pane Glass for Layout2-v-0-v-Single Pane Glass for Layout2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceSingle Pane with 3 Windows-v-0-v-Single Pane with 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceSingle Pane with 4 Windows-v-0-v-Single Pane with 4 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceCurtain ACP 10m-v-0-v-Curtain ACP 10m.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/370e641c-1ed3-4072-b92e-237680a1c8ceACP Layout 2 V2-v-0-v-ACP Layout 2 V2.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          },
+          "f9cdba78-a413-431c-ae37-b9c43bc3558f": {
+            "name": "6m/20'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-f9cdba78-a413-431c-ae37-b9c43bc3558f-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fSingle Pane with 3 Windows-v-0-v-Single Pane with 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558f2 Windows-v-0-v-2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558f3 Windows-v-0-v-3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fBase-v-0-v-Base.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fBirch Wood 2 Windows-v-0-v-Birch Wood 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fBirch Wood 3 Windows-v-0-v-Birch Wood 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fBirch Wood Layout 2-v-0-v-Birch Wood Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fCurtains Full Glass-v-0-v-Curtains Full Glass.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fDouble Pane Glass for Layout 2-v-0-v-Double Pane Glass for Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fDouble Pane with 2 windows-v-0-v-Double Pane with 2 windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fDouble Pane with 3 Windows-v-0-v-Double Pane with 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fSingle Pane Glass for Layout 2-v-0-v-Single Pane Glass for Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fSingle Pane with 2 Windows-v-0-v-Single Pane with 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fAluminium Interior Layout 2-v-0-v-Aluminium Interior Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fAluminium Interior 2 Windows-v-0-v-Aluminium Interior 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fAluminium Interior 3 Windows-v-0-v-Aluminium Interior 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fACP layout 2-v-0-v-ACP layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fCurtain ACP 6m-v-0-v-Curtain ACP 6m.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/f9cdba78-a413-431c-ae37-b9c43bc3558fACP layout 2 V2-v-0-v-ACP layout 2 V2.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          },
+          "e424b2cd-11c9-46c7-9286-d918661d5511": {
+            "name": "test",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-e424b2cd-11c9-46c7-9286-d918661d5511-previewImage.previewImage",
+              "modelSrc": [],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          },
+          "8267fe98-2e04-451d-abf7-ffab4cc8d4c5": {
+            "name": "7m/23'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-8267fe98-2e04-451d-abf7-ffab4cc8d4c5-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Base-v-0-v-Base.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Double Pane Glass with 2 Windows-v-0-v-Double Pane Glass with 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Double Pane Glass with 3 Windows-v-0-v-Double Pane Glass with 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Curtain FULL Glass-v-0-v-Curtain FULL Glass.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Single Pane Glass with 2 Windows-v-0-v-Single Pane Glass with 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Single Pane Glass with 3 Windows-v-0-v-Single Pane Glass with 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c52 Windows-v-0-v-2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c53 Windows-v-0-v-3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Aluminum INT 2 Windows-v-0-v-Aluminum INT 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Aluminum INT 3 Windows-v-0-v-Aluminum INT 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Double Pane Glass for Layout 2-v-0-v-Double Pane Glass for Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Single Pane Glass for Layout 2-v-0-v-Single Pane Glass for Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Aluminum INT Layout 2-v-0-v-Aluminum INT Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Birch Wood 2 Windows-v-0-v-Birch Wood 2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Birch Wood 3 Windows-v-0-v-Birch Wood 3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Birch Wood Layout 2-v-0-v-Birch Wood Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5ACP Layout 2-v-0-v-ACP Layout 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5Curtain ACP 7m-v-0-v-Curtain ACP 7m.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/8267fe98-2e04-451d-abf7-ffab4cc8d4c5ACP Layout 2 V2-v-0-v-ACP Layout 2 V2.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          },
+          "440a1eff-85ed-41f7-8a9d-e5b523c3fbf5": {
+            "name": "5m/16'",
+            "assets": {
+              "previewImage": "https://d3dhh9nc6fiq1.cloudfront.net/assets/1nFb7OIZGQR2GsvZtVIB-440a1eff-85ed-41f7-8a9d-e5b523c3fbf5-previewImage.previewImage",
+              "modelSrc": [
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985Base-v-0-v-Base.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985Full Glass-v-0-v-Full Glass.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb9852 Windows-v-0-v-2 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb9853 Windows-v-0-v-3 Windows.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985Full Glass 2W Double Pane-v-0-v-Full Glass 2W Double Pane.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985Full Glass 2W Single Pane-v-0-v-Full Glass 2W Single Pane.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985Full Glass 3W Single Pane-v-0-v-Full Glass 3W Single Pane.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985Full Glass 3W Double Pane-v-0-v-Full Glass 3W Double Pane.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985INT_AL_Full Glass 2W-v-0-v-INT_AL_Full Glass 2W.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985INT_AL_Full Glass 3W-v-0-v-INT_AL_Full Glass 3W.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985INT_Birch_Full Glass 2W-v-0-v-INT_Birch_Full Glass 2W.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985INT_Birch_Full Glass 3W-v-0-v-INT_Birch_Full Glass 3W.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985Panorma Double Pane Type 2-v-0-v-Panorma Double Pane Type 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985Panorma Single Pane Type 2-v-0-v-Panorma Single Pane Type 2.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985INT_Birch_Type_02-v-0-v-INT_Birch_Type_02.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985INT_AL_Type_02-v-0-v-INT_AL_Type_02.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/a88b7ce1-5dac-489f-8352-7180d8afb985FULLGLASS-v-0-v-FULLGLASS.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/440a1eff-85ed-41f7-8a9d-e5b523c3fbf5Curtain ACP 5m-v-0-v-Curtain ACP 5m.glb",
+                "https://d3dhh9nc6fiq1.cloudfront.net/assets/3Dmodels/440a1eff-85ed-41f7-8a9d-e5b523c3fbf5Al_Roof_Type_02_V5-v-0-v-Al_Roof_Type_02_V5.glb"
+              ],
+              "hotspotIcons": [],
+              "menuSettingsUrls": []
+            }
+          }
+        }
+      }
+    },
+    "materialDirs": {
+      "STZy8DGpQ4QekCceFFUu": {
+        "name": "Iron Domes",
+        "materialGroups": {
+          "4SxIjmYLeWxxmumLWLwG": {
+            "name": "Interior Aluminum Color Options",
+            "materials": {
+              "qgFs7w31XWoUGCCbaka9": {
+                "name": "HD 9930",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/BaseMaps/4SxIjmYLeWxxmumLWLwG_plane_divided_DefaultMaterial_BaseColor (1).jpg",
+                  "metalnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/metalnessMap/qgFs7w31XWoUGCCbaka9_plane_divided_DefaultMaterial_Metallic.jpg.jpg",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/qgFs7w31XWoUGCCbaka9_plane_divided_DefaultMaterial_Roughness.jpg.jpg",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/qgFs7w31XWoUGCCbaka9_plane_divided_DefaultMaterial_Normal.jpg.jpg"
+                }
+              }
+            }
+          },
+          "m989mnmwYilm21l4KTLr": {
+            "name": "Exterior Aluminum Color Options",
+            "materials": {
+              "15TiqfBkM5plH4IlP4M7": {
+                "name": "Faux Wood Look",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-basemaps/1772791599347-Wood (1).png.png",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/15TiqfBkM5plH4IlP4M7_roughness_map.png.png",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/15TiqfBkM5plH4IlP4M7_normal_map copy.png.png",
+                  "icon": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-icons/1772520325380-9945_Diffuse.png.png"
+                }
+              },
+              "CFbrittZ05TA9cs6Ref7": {
+                "name": "Jet Black",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/BaseMaps/m989mnmwYilm21l4KTLr_Black.Black",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/CFbrittZ05TA9cs6Ref7_plane_divided_DefaultMaterial_Roughness.jpg.jpg",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/CFbrittZ05TA9cs6Ref7_plane_divided_DefaultMaterial_Normal.jpg.jpg"
+                }
+              },
+              "jKAM4fe7oijLoqpSaWM3": {
+                "name": "Sky Blue",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-basemaps/1770115007172-Skyblue.jpg.jpg",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/jKAM4fe7oijLoqpSaWM3_plane_divided_DefaultMaterial_Roughness.jpg.jpg",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/jKAM4fe7oijLoqpSaWM3_plane_divided_DefaultMaterial_Normal.jpg.jpg"
+                }
+              },
+              "lWB8wha2r5FLZCHLVMdq": {
+                "name": "Light Gold",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-basemaps/1770114701830-Yellow.jpg.jpg",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/lWB8wha2r5FLZCHLVMdq_plane_divided_DefaultMaterial_Roughness.jpg.jpg",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/lWB8wha2r5FLZCHLVMdq_plane_divided_DefaultMaterial_Normal.jpg.jpg"
+                }
+              },
+              "pAKpuSREKcUPuXbnzMXy": {
+                "name": "Deep Blue",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-basemaps/1770116046020-DeepBlue.jpg.jpg",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/pAKpuSREKcUPuXbnzMXy_plane_divided_DefaultMaterial_Roughness.jpg.jpg",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/pAKpuSREKcUPuXbnzMXy_plane_divided_DefaultMaterial_Normal.jpg.jpg"
+                }
+              },
+              "wOFgF9RDNOXNa8r9rnbC": {
+                "name": "Silver",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-basemaps/1770114722998-White.jpg.jpg",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/wOFgF9RDNOXNa8r9rnbC_plane_divided_DefaultMaterial_Roughness.jpg.jpg",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/wOFgF9RDNOXNa8r9rnbC_plane_divided_DefaultMaterial_Normal.jpg.jpg"
+                }
+              }
+            }
+          },
+          "usq9iDneuOLwPhewyies": {
+            "name": "Exterior Color Options",
+            "materials": {
+              "IO635bpubrGruYPcRpP2": {
+                "name": "Classic White",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-basemaps/1767807727886-Classic_White_new.jpg.jpg",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/IO635bpubrGruYPcRpP2_Glamping Dome_ADD_PVC_Roof_Roughness.png.png",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/IO635bpubrGruYPcRpP2_Glamping Dome_ADD_PVC_Roof_Normal (2).jpg.jpg"
+                }
+              },
+              "P3bn7uOmVq4scUUCXNfO": {
+                "name": "Sage Green",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-basemaps/1770895812016-Sage.jpg.jpg",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/P3bn7uOmVq4scUUCXNfO_Glamping Dome_ADD_PVC_Roof_Roughness.png.png",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/P3bn7uOmVq4scUUCXNfO_Glamping Dome_ADD_PVC_Roof_Normal (2).jpg.jpg"
+                }
+              },
+              "cupliucKU0bXFkxZnwbx": {
+                "name": "Desert Beige",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-basemaps/1768817769561-DESERT BEIGE.jpg.jpg",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/cupliucKU0bXFkxZnwbx_Glamping Dome_ADD_PVC_Roof_Roughness.png.png",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/cupliucKU0bXFkxZnwbx_Glamping Dome_ADD_PVC_Roof_Normal (2).jpg.jpg"
+                }
+              }
+            }
+          },
+          "whQKPVFR5R1FIzuR3Tcn": {
+            "name": "Color Options",
+            "materials": {
+              "bXrqHiLWue3hALsMNWZz": {
+                "name": "Oxford Fabric",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-basemaps/1767880634802-Oxford_Fabric_Base_Color6.jpg.jpg",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/bXrqHiLWue3hALsMNWZz_plane_divided_DefaultMaterial_Roughness.jpg.jpg",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/bXrqHiLWue3hALsMNWZz_Oxford_Fabric_Normal.jpg.jpg",
+                  "icon": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-icons/1765627309877-Desert Beige.jpg.jpg"
+                }
+              },
+              "h8KUsL60TpbiP8OER3wA": {
+                "name": "Extra",
+                "assets": {
+                  "baseMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-basemaps/1766516446516-plane_divided_DefaultMaterial_BaseColor.jpg.jpg",
+                  "roughnessMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/roughMap/h8KUsL60TpbiP8OER3wA_plane_divided_DefaultMaterial_Roughness.jpg.jpg",
+                  "normalMap": "https://d3dhh9nc6fiq1.cloudfront.net/assets/textures/NormalMaps/h8KUsL60TpbiP8OER3wA_plane_divided_DefaultMaterial_Normal.jpg.jpg",
+                  "icon": "https://d3dhh9nc6fiq1.cloudfront.net/assets/material-icons/1765627305568-Classic White.jpg.jpg"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

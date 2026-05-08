@@ -1,0 +1,46 @@
+.breadcrumb-nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+
+.breadcrumb-container {
+  padding: 12px 28px;
+}
+
+.breadcrumb-list {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.breadcrumb-link {
+  background: none;
+  border: none;
+  color: var(--lime);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.18s ease;
+  font-family: 'Sora', sans-serif;
+}
+
+.breadcrumb-link:hover {
+  background: var(--lime-soft);
+  color: #fff;
+}
+
+.breadcrumb-separator {
+  color: var(--text-3);
+}
+
+.breadcrumb-current {
+  color: var(--text-2);
+  padding: 4px 8px;
+}
