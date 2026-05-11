@@ -10,6 +10,7 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
   const [orgs, setOrgs] = useState([]);
   const [orgDetails, setOrgDetails] = useState({});
   const [loading, setLoading] = useState(!demoMode);
+  const [loadingDetailIds, setLoadingDetailIds] = useState(new Set());
   const [error, setError] = useState(null);
   const [hoveredOrgId, setHoveredOrgId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -26,26 +27,34 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
 
     try {
       const response = await axios.get(`${apiBaseUrl}/api/orgs`);
-      setOrgs(response.data);
+      const orgList = response.data;
+      setOrgs(orgList);
+      setLoading(false); // show dashboard immediately
 
-      // Fetch detailed org data for each org
-      const details = {};
-      for (const org of response.data) {
+      // Mark all orgs as pending detail load
+      setLoadingDetailIds(new Set(orgList.map(o => o.id)));
+
+      // Fetch all org details in parallel — each resolves independently
+      await Promise.allSettled(orgList.map(async (org) => {
         try {
           const detailRes = await axios.get(`${apiBaseUrl}/api/orgs/${org.id}`);
           if (detailRes.data) {
-            details[org.id] = detailRes.data;
+            setOrgDetails(prev => ({ ...prev, [org.id]: detailRes.data }));
           }
         } catch (err) {
           console.error(`Failed to fetch details for ${org.id}`, err);
+        } finally {
+          setLoadingDetailIds(prev => {
+            const next = new Set(prev);
+            next.delete(org.id);
+            return next;
+          });
         }
-      }
-      setOrgDetails(details);
+      }));
     } catch (err) {
+      setLoading(false);
       setError('Failed to fetch organizations');
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -147,6 +156,7 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
             <tbody>
               {filteredOrgs.map((org) => {
                 const detail = orgDetails[org.id];
+                const isLoadingDetail = loadingDetailIds.has(org.id);
                 const dirCount = detail ? Object.keys(detail.projectdirs || {}).length : 0;
                 const totalSize = detail ? detail.orgSize || 0 : 0;
 
@@ -159,10 +169,10 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
                     className={`${hoveredOrgId === org.id ? 'active' : ''}`}
                   >
                     <td className="table-name">{org.name}</td>
-                    <td>{formatBytes(totalSize)}</td>
-                    <td>{dirCount}</td>
+                    <td>{isLoadingDetail ? <span className="cell-spinner" /> : formatBytes(totalSize)}</td>
+                    <td>{isLoadingDetail ? <span className="cell-spinner" /> : dirCount}</td>
                     <td className="table-date">
-                      {formatDateTimeIST(detail?.lastSynced)}
+                      {isLoadingDetail ? <span className="cell-spinner" /> : formatDateTimeIST(detail?.lastSynced)}
                     </td>
                     <td onClick={(e) => e.stopPropagation()}>
                       <SyncButton

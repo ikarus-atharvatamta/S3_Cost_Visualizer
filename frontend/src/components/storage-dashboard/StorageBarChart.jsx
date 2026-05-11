@@ -29,19 +29,7 @@ const StorageBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
 
   const itemsToShow = windowWidth >= 1440 ? 30 : windowWidth > 1024 ? 16 : 12;
 
-  const formatStorageValue = (bytes) => {
-    const GB = 1024 ** 3;
-    if (bytes < GB) {
-      return {
-        value: parseFloat((bytes / (1024 ** 2)).toFixed(2)),
-        unit: 'MB'
-      };
-    }
-    return {
-      value: parseFloat((bytes / GB).toFixed(2)),
-      unit: 'GB'
-    };
-  };
+  const toGB = (bytes) => parseFloat((bytes / (1024 ** 3)).toFixed(3));
 
   const sortedData = [...data].sort((a, b) => {
     const sizeA = details[a.id]?.orgSize || 0;
@@ -72,24 +60,12 @@ const StorageBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
 
   const projectData = sortedData.map((item, idx) => {
     const projectBytes = Object.values(details[item.id]?.projectdirs || {}).reduce((sum, dir) => sum + (dir.directorySize || 0), 0);
-    const formatted = formatStorageValue(projectBytes);
-    return {
-      x: idx,
-      y: formatted.value,
-      unit: formatted.unit,
-      lastSynced: getLastSyncedDate(item.id)
-    };
+    return { x: idx, y: toGB(projectBytes), lastSynced: getLastSyncedDate(item.id) };
   });
 
   const materialsData = sortedData.map((item, idx) => {
     const materialBytes = Object.values(details[item.id]?.materialDirs || {}).reduce((sum, dir) => sum + (dir.materialdirectorySize || 0), 0);
-    const formatted = formatStorageValue(materialBytes);
-    return {
-      x: idx,
-      y: formatted.value,
-      unit: formatted.unit,
-      lastSynced: getLastSyncedDate(item.id)
-    };
+    return { x: idx, y: toGB(materialBytes), lastSynced: getLastSyncedDate(item.id) };
   });
 
   const getBarColor = (orgIndex, baseColor, darkColor) => {
@@ -181,7 +157,7 @@ const StorageBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
         stacked: true,
         title: {
           display: true,
-          text: 'Storage (MB/GB)',
+          text: 'Storage (GB)',
           font: { size: 13, weight: 'bold' }
         },
         ticks: {

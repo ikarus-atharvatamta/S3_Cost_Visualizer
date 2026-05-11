@@ -32,10 +32,10 @@ const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     const detail = details[orgId];
     if (!detail) return { s3: 0, sync: 0, dynamodb: 0 };
 
-    // AWS pricing (approximate) - multiplied by 1000 to show in mills (thousandths of USD) for better visibility
-    const s3StoragePerGB = 0.023 * 1000; // $0.023 per GB/month
-    const s3RequestCost = 0.0004 * 1000; // $0.0004 per 10k requests
-    const dynamoDbPerMillion = 0.25 * 1000; // $0.25 per million writes
+    // AWS pricing (approximate)
+    const s3StoragePerGB = 0.023; // $0.023 per GB/month
+    const s3RequestCost = 0.0004; // $0.0004 per 10k requests
+    const dynamoDbPerMillion = 0.25; // $0.25 per million writes
 
     const totalSizeGB = (detail.orgSize || 0) / (1024 ** 3);
     const s3Cost = totalSizeGB * s3StoragePerGB;
@@ -172,8 +172,7 @@ const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
         callbacks: {
           label: function (context) {
             const dataPoint = context.raw;
-            const costInUSD = dataPoint.y / 1000;
-            return context.dataset.label + ': $' + costInUSD.toFixed(4);
+            return context.dataset.label + ': $' + dataPoint.y.toFixed(4);
           },
           afterLabel: function (context) {
             const dataPoint = context.raw;
@@ -184,8 +183,7 @@ const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
             context.forEach(item => {
               sum += parseFloat(item.raw.y);
             });
-            const totalInUSD = sum / 1000;
-            return 'Total: $' + totalInUSD.toFixed(4) + '/mo';
+            return 'Total: $' + sum.toFixed(4) + '/mo';
           }
         }
       }
@@ -204,7 +202,7 @@ const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
         stacked: true,
         title: {
           display: true,
-          text: 'Monthly Cost (thousandths of USD)',
+          text: 'Monthly Cost (USD)',
           font: { size: 13, weight: 'bold' }
         },
         ticks: {

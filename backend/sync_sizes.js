@@ -2,35 +2,33 @@
 
 require('dotenv').config();
 const AWS = require('aws-sdk');
-const fs = require('fs');
-const path = require('path');
 
 const AWS_REGION = process.env.AWS_REGION || 'ap-south-1';
+const ENTITY_REGION = process.env.ORG_TABLE_REGION || 'us-east-1';
 const S3_BUCKET = process.env.S3_BUCKET_NAME || 'ikarus-delta-hierarchial-assets-storage';
-const DYNAMODB_TABLE = process.env.DYNAMODB_TABLE_NAME || 'ikarus-delta-size-registry';
-const FIRESTORE_PATH = process.env.FIRESTORE_EXPORT_PATH || './firestore_organizations_nested_export.json';
+
+const ORG_TABLE    = process.env.ORG_DYNAMODB_TABLE_NAME;
+const DIR_TABLE    = process.env.DIR_TABLE_NAME;
+const CONFIGS_TABLE  = process.env.CONFIGS_TABLE_NAME;
+const MATDIR_TABLE   = process.env.MATDIR_TABLE_NAME;
+const MATGROUP_TABLE = process.env.MATGROUP_TABLE_NAME;
+const MATERIAL_TABLE = process.env.MATERIAL_TABLE_NAME;
 
 const s3 = new AWS.S3({ region: AWS_REGION });
-const dynamodb = new AWS.DynamoDB.DocumentClient({ region: AWS_REGION });
+const entityDynamodb = new AWS.DynamoDB.DocumentClient({ region: ENTITY_REGION });
 
 const scope = parseScope();
 
 async function main() {
   try {
-    console.log('Loading Firestore hierarchy...');
-    const firebaseHierarchy = loadFirestoreExport();
-
-    console.log('Building org/dir/product lookup...');
-    const lookup = buildLookup(firebaseHierarchy);
-
     console.log('Scanning S3 bucket for scope:', JSON.stringify(scope));
-    const sizeData = await scanS3(lookup);
+    const sizeData = await scanS3({ orgs: {}, dirs: {}, projects: {}, materialDirs: {}, materialGroups: {}, materials: {} });
 
-    console.log('Writing to DynamoDB...');
+    console.log('Writing sizes to entity tables...');
     await writeToDynamoDB(sizeData);
 
     console.log('✓ Sync complete');
-    console.log(`Processed ${Object.keys(sizeData).length} organizations`);
+    console.log(`Processed ${Object.keys(sizeData.orgs).length} organizations`);
   } catch (err) {
     console.error('Error:', err.message);
     process.exit(1);
@@ -66,88 +64,37 @@ function parseScope() {
   return result;
 }
 
-function loadFirestoreExport() {
-  try {
-    const data = fs.readFileSync(FIRESTORE_PATH, 'utf-8');
-    return JSON.parse(data);
-  } catch (err) {
-    console.warn(`Warning: Could not load Firestore export from ${FIRESTORE_PATH}. Using empty hierarchy.`);
-    return {};
+
+function buildS3Prefix(scope) {
+  if (!scope.orgId) return '';
+
+  if (scope.projectId && scope.dirId) {
+    return `${scope.orgId}/dirs/${scope.dirId}/projs/${scope.projectId}/`;
   }
-}
-
-function buildLookup(data) {
-  const lookup = {
-    orgs: {},
-    dirs: {},
-    projects: {},
-    materialDirs: {},
-    materialGroups: {},
-    materials: {}
-  };
-
-  // Handle both array and object formats
-  const orgsArray = Array.isArray(data) ? data : Object.entries(data).map(([id, org]) => ({ id, ...org }));
-
-  orgsArray.forEach(org => {
-    lookup.orgs[org.id] = { id: org.id, name: org.name };
-
-    // Process directories and projects
-    if (org.directories) {
-      Object.entries(org.directories).forEach(([dirId, dir]) => {
-        lookup.dirs[`${org.id}/${dirId}`] = { id: dirId, name: dir.name, orgId: org.id };
-
-        if (dir.projects) {
-          Object.entries(dir.projects).forEach(([projectId, project]) => {
-            lookup.projects[`${org.id}/${dirId}/${projectId}`] = {
-              id: projectId,
-              name: project.name,
-              orgId: org.id,
-              dirId: dirId
-            };
-          });
-        }
-      });
-    }
-
-    // Process material directories
-    if (org.materialDirs) {
-      Object.entries(org.materialDirs).forEach(([matDirId, matDir]) => {
-        lookup.materialDirs[`${org.id}/${matDirId}`] = { id: matDirId, name: matDir.name, orgId: org.id };
-
-        if (matDir.materialGroups) {
-          Object.entries(matDir.materialGroups).forEach(([matGroupId, matGroup]) => {
-            lookup.materialGroups[`${org.id}/${matDirId}/${matGroupId}`] = {
-              id: matGroupId,
-              name: matGroup.name,
-              orgId: org.id,
-              materialDirId: matDirId
-            };
-
-            if (matGroup.materials) {
-              Object.entries(matGroup.materials).forEach(([materialId, material]) => {
-                lookup.materials[`${org.id}/${matDirId}/${matGroupId}/${materialId}`] = {
-                  id: materialId,
-                  name: material.name,
-                  orgId: org.id,
-                  materialDirId: matDirId,
-                  materialGroupId: matGroupId
-                };
-              });
-            }
-          });
-        }
-      });
-    }
-  });
-
-  return lookup;
+  if (scope.dirId) {
+    return `${scope.orgId}/dirs/${scope.dirId}/`;
+  }
+  if (scope.materialId && scope.matGroupId && scope.matDirId) {
+    return `${scope.orgId}/material_dirs/${scope.matDirId}/material_groups/${scope.matGroupId}/materials/${scope.materialId}/`;
+  }
+  if (scope.matGroupId && scope.matDirId) {
+    return `${scope.orgId}/material_dirs/${scope.matDirId}/material_groups/${scope.matGroupId}/`;
+  }
+  if (scope.matDirId) {
+    return `${scope.orgId}/material_dirs/${scope.matDirId}/`;
+  }
+  return `${scope.orgId}/`;
 }
 
 async function scanS3(lookup) {
   const data = {
     orgs: {}
   };
+
+  const s3Prefix = buildS3Prefix(scope);
+  if (s3Prefix) {
+    console.log(`Using S3 prefix filter: "${s3Prefix}"`);
+  }
 
   let continuationToken = null;
   let objectCount = 0;
@@ -159,7 +106,8 @@ async function scanS3(lookup) {
     const params = {
       Bucket: S3_BUCKET,
       ContinuationToken: continuationToken,
-      MaxKeys: 1000
+      MaxKeys: 1000,
+      ...(s3Prefix && { Prefix: s3Prefix })
     };
 
     const response = await s3.listObjectsV2(params).promise();
@@ -327,88 +275,83 @@ function processObject(obj, lookup, data) {
   }
 }
 
+async function updateEntitySize(table, organizationId, entityPath, size) {
+  const now = new Date().toISOString();
+  try {
+    await entityDynamodb.update({
+      TableName: table,
+      Key: { organizationId, entityPath },
+      UpdateExpression: 'SET #d.#size = :size, #d.#lastSynced = :ts',
+      ExpressionAttributeNames: { '#d': 'data', '#size': 'size', '#lastSynced': 'lastSynced' },
+      ExpressionAttributeValues: { ':size': size, ':ts': now },
+      ConditionExpression: 'attribute_exists(organizationId)'
+    }).promise();
+    return true;
+  } catch (err) {
+    if (err.code === 'ConditionalCheckFailedException') {
+      console.log(`  Skipping unknown entity in ${table}: ${entityPath}`);
+      return false;
+    }
+    throw err;
+  }
+}
+
+const WRITE_BATCH_SIZE = 25;
+
 async function writeToDynamoDB(data) {
   let writeCount = 0;
+  let skipCount = 0;
+  let errorCount = 0;
 
   for (const orgId in data.orgs) {
-    try {
-      // If scope is restricted (syncing only a part), fetch existing org and merge
-      if (scope.orgId) {
-        const existingOrg = await dynamodb.get({
-          TableName: DYNAMODB_TABLE,
-          Key: { orgId }
-        }).promise();
+    const org = data.orgs[orgId];
 
-        const existing = existingOrg.Item || {};
-        const synced = data.orgs[orgId];
+    // Build the full list of update tasks upfront
+    const tasks = [];
 
-        // Merge based on scope level
-        const merged = {
-          orgId,
-          name: synced.name || existing.name,
-          lastSynced: new Date().toISOString()
-        };
+    tasks.push(() => updateEntitySize(ORG_TABLE, orgId, `organization#${orgId}`, org.orgSize));
 
-        // Merge projectdirs
-        if (scope.dirId) {
-          merged.projectdirs = existing.projectdirs || {};
-          merged.projectdirs[scope.dirId] = synced.projectdirs[scope.dirId];
-        } else {
-          merged.projectdirs = synced.projectdirs;
-        }
-
-        // Merge materialDirs
-        if (scope.matDirId) {
-          merged.materialDirs = existing.materialDirs || {};
-          merged.materialDirs[scope.matDirId] = synced.materialDirs[scope.matDirId];
-        } else {
-          merged.materialDirs = synced.materialDirs;
-        }
-
-        // Recalculate total org size
-        merged.orgSize = 0;
-        if (merged.projectdirs) {
-          Object.values(merged.projectdirs).forEach(dir => {
-            merged.orgSize += dir.directorySize || 0;
-          });
-        }
-        if (merged.materialDirs) {
-          Object.values(merged.materialDirs).forEach(matDir => {
-            merged.orgSize += matDir.materialdirectorySize || 0;
-          });
-        }
-
-        await dynamodb.put({
-          TableName: DYNAMODB_TABLE,
-          Item: merged
-        }).promise();
-      } else {
-        // Full sync - replace entire org
-        const orgDoc = {
-          orgId: orgId,
-          name: data.orgs[orgId].name,
-          orgSize: data.orgs[orgId].orgSize,
-          lastSynced: new Date().toISOString(),
-          projectdirs: data.orgs[orgId].projectdirs,
-          materialDirs: data.orgs[orgId].materialDirs
-        };
-
-        await dynamodb.put({
-          TableName: DYNAMODB_TABLE,
-          Item: orgDoc
-        }).promise();
+    for (const [dirId, dir] of Object.entries(org.projectdirs || {})) {
+      tasks.push(() => updateEntitySize(DIR_TABLE, orgId, `directories#${dirId}`, dir.directorySize));
+      for (const [projectId, project] of Object.entries(dir.projects || {})) {
+        tasks.push(() => updateEntitySize(CONFIGS_TABLE, orgId, `directories#${dirId}#configs#${projectId}`, project.projectSize));
       }
+    }
 
-      writeCount++;
-      if (writeCount % 10 === 0) {
-        console.log(`Wrote ${writeCount} organizations...`);
+    for (const [matDirId, matDir] of Object.entries(org.materialDirs || {})) {
+      tasks.push(() => updateEntitySize(MATDIR_TABLE, orgId, `material-directories#${matDirId}`, matDir.materialdirectorySize));
+      for (const [matGroupId, matGroup] of Object.entries(matDir.materialgroups || {})) {
+        tasks.push(() => updateEntitySize(MATGROUP_TABLE, orgId, `material-directories#${matDirId}#material-groups#${matGroupId}`, matGroup.materialGroupSize));
+        for (const [materialId, material] of Object.entries(matGroup.materials || {})) {
+          tasks.push(() => updateEntitySize(MATERIAL_TABLE, orgId, `material-directories#${matDirId}#material-groups#${matGroupId}#materials#${materialId}`, material.materialSize));
+        }
       }
-    } catch (err) {
-      console.error(`Failed to write org ${orgId}:`, err.message);
+    }
+
+    console.log(`  Writing sizes for org ${orgId}: ${tasks.length} entities (orgSize=${org.orgSize}), batch size=${WRITE_BATCH_SIZE}`);
+
+    // Run in parallel batches to avoid sequential round-trips
+    for (let i = 0; i < tasks.length; i += WRITE_BATCH_SIZE) {
+      const batch = tasks.slice(i, i + WRITE_BATCH_SIZE);
+      const results = await Promise.allSettled(batch.map(t => t()));
+      for (const r of results) {
+        if (r.status === 'fulfilled') {
+          r.value ? writeCount++ : skipCount++;
+        } else {
+          console.error(`  Update failed: ${r.reason?.message}`);
+          errorCount++;
+        }
+      }
+      if ((i + WRITE_BATCH_SIZE) % 250 === 0) {
+        console.log(`  Progress: ${Math.min(i + WRITE_BATCH_SIZE, tasks.length)}/${tasks.length} updates done`);
+      }
     }
   }
 
-  console.log(`Total organizations written: ${writeCount}`);
+  console.log(`Write complete: ${writeCount} updated, ${skipCount} skipped (not in DB), ${errorCount} errors`);
+  if (errorCount > 0) {
+    throw new Error(`${errorCount} entity updates failed`);
+  }
 }
 
 main();

@@ -1,57 +1,72 @@
 require('dotenv').config();
+const http = require('http');
 const express = require('express');
 const AWS = require('aws-sdk');
+const { Server } = require('socket.io');
 const { spawn } = require('child_process');
 const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3002;
 
-const AWS_REGION = process.env.AWS_REGION || 'ap-south-1';
-const DYNAMODB_TABLE = process.env.DYNAMODB_TABLE_NAME || 'ikarus-delta-size-registry';
-const ORG_TABLE_REGION = process.env.ORG_TABLE_REGION || 'us-east-1';
-const ORG_DYNAMODB_TABLE = process.env.ORG_DYNAMODB_TABLE_NAME || 'Ikarus_Delta_Dev_Db';
+const ENTITY_REGION = process.env.ORG_TABLE_REGION || 'us-east-1';
 
-const dynamodb = new AWS.DynamoDB.DocumentClient({ region: AWS_REGION });
-const orgDynamodb = new AWS.DynamoDB.DocumentClient({ region: ORG_TABLE_REGION });
+const ORG_TABLE    = process.env.ORG_DYNAMODB_TABLE_NAME;
+const DIR_TABLE    = process.env.DIR_TABLE_NAME;
+const CONFIGS_TABLE  = process.env.CONFIGS_TABLE_NAME;
+const MATDIR_TABLE   = process.env.MATDIR_TABLE_NAME;
+const MATGROUP_TABLE = process.env.MATGROUP_TABLE_NAME;
+const MATERIAL_TABLE = process.env.MATERIAL_TABLE_NAME;
+
+const entityDynamodb = new AWS.DynamoDB.DocumentClient({ region: ENTITY_REGION });
 
 app.use(express.json());
 
-// Enable CORS for frontend
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
   res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept');
   res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
-  }
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
   next();
 });
 
-// GET /api/orgs - fetch all orgs from Ikarus_Delta_Dev_Db
+function formatBytes(bytes) {
+  if (!bytes || bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+async function queryEntityTable(table, organizationId, entityPathPrefix) {
+  const result = await entityDynamodb.query({
+    TableName: table,
+    KeyConditionExpression: 'organizationId = :orgId AND begins_with(entityPath, :prefix)',
+    ExpressionAttributeValues: { ':orgId': organizationId, ':prefix': entityPathPrefix }
+  }).promise();
+  return result.Items || [];
+}
+
+// GET /api/orgs
 app.get('/api/orgs', async (req, res) => {
   try {
-    const params = {
-      TableName: ORG_DYNAMODB_TABLE
-    };
-
-    const result = await orgDynamodb.scan(params).promise();
-
-    // Transform org data to match dashboard expectations
-    const orgs = (result.Items || []).map(item => ({
-      id: item.organizationId,
-      organizationId: item.organizationId,
-      name: item.data?.name || item.name || 'Unknown',
-      createdAt: item.data?.createdAt || item.createdAt,
-      createdBy: item.data?.createdBy || item.createdBy,
-      totalAssets: 0,
-      sizeReadable: '0 B',
-      s3StorageCost: 0,
-      s3SyncCost: 0,
-      dynamoDbCost: 0,
-      totalCost: 0
-    }));
-
+    const result = await entityDynamodb.scan({ TableName: ORG_TABLE }).promise();
+    const orgs = (result.Items || [])
+      .filter(item => item.entityPath?.startsWith('organization#'))
+      .map(item => ({
+        id: item.organizationId,
+        organizationId: item.organizationId,
+        name: item.data?.name || 'Unknown',
+        createdAt: item.data?.createdAt,
+        createdBy: item.data?.createdBy,
+        orgSize: item.data?.size || 0,
+        sizeReadable: formatBytes(item.data?.size || 0),
+        lastSynced: item.data?.lastSynced || null,
+        s3StorageCost: 0,
+        s3SyncCost: 0,
+        dynamoDbCost: 0,
+        totalCost: 0
+      }));
     res.json(orgs);
   } catch (err) {
     console.error('Error fetching orgs:', err);
@@ -59,425 +74,239 @@ app.get('/api/orgs', async (req, res) => {
   }
 });
 
-// GET /api/orgs/:orgId - fetch single org document with nested structure
+// GET /api/orgs/:orgId
 app.get('/api/orgs/:orgId', async (req, res) => {
   try {
     const { orgId } = req.params;
+    const [orgResult, dirItems, matDirItems] = await Promise.all([
+      entityDynamodb.get({
+        TableName: ORG_TABLE,
+        Key: { organizationId: orgId, entityPath: `organization#${orgId}` }
+      }).promise(),
+      queryEntityTable(DIR_TABLE, orgId, 'directories#'),
+      queryEntityTable(MATDIR_TABLE, orgId, 'material-directories#')
+    ]);
 
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
-
-    if (!result.Item) {
-      // Return default structure if org not found in size registry
-      return res.json({
-        orgId: orgId,
-        name: orgId,
-        orgSize: 0,
-        lastSynced: null,
-        projectdirs: {},
-        materialDirs: {}
-      });
+    if (!orgResult.Item) {
+      return res.json({ orgId, name: orgId, orgSize: 0, lastSynced: null, projectdirs: {}, materialDirs: {} });
     }
 
-    res.json(result.Item);
+    const projectdirs = {};
+    for (const item of dirItems.filter(i => /^directories#[^#]+$/.test(i.entityPath))) {
+      const dirId = item.data?.id || item.entityPath.replace('directories#', '');
+      projectdirs[dirId] = { name: item.data?.name || dirId, directorySize: item.data?.size || 0, lastSynced: item.data?.lastSynced || null, projects: {} };
+    }
+
+    const materialDirs = {};
+    for (const item of matDirItems.filter(i => /^material-directories#[^#]+$/.test(i.entityPath))) {
+      const matDirId = item.data?.id || item.entityPath.replace('material-directories#', '');
+      materialDirs[matDirId] = { name: item.data?.name || matDirId, materialdirectorySize: item.data?.size || 0, lastSynced: item.data?.lastSynced || null, materialgroups: {} };
+    }
+
+    const org = orgResult.Item;
+    res.json({ orgId, name: org.data?.name || orgId, orgSize: org.data?.size || 0, lastSynced: org.data?.lastSynced || null, projectdirs, materialDirs });
   } catch (err) {
     console.error('Error fetching org:', err);
     res.status(500).json({ error: err.message });
   }
 });
 
-// GET /api/orgs/:orgId/dirs - fetch all directories for an org
+// GET /api/orgs/:orgId/dirs
 app.get('/api/orgs/:orgId/dirs', async (req, res) => {
   try {
     const { orgId } = req.params;
-
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
-
-    if (!result.Item) {
-      return res.json([]);
-    }
-
-    const dirs = Object.entries(result.Item.projectdirs || {}).map(([dirId, dir]) => ({
-      id: dirId,
-      orgId,
-      name: dir.name,
-      directorySize: dir.directorySize,
-      lastSynced: dir.lastSynced,
-      projectCount: Object.keys(dir.projects || {}).length
-    }));
-
-    res.json(dirs);
+    const items = await queryEntityTable(DIR_TABLE, orgId, 'directories#');
+    res.json(items
+      .filter(item => /^directories#[^#]+$/.test(item.entityPath))
+      .map(item => {
+        const dirId = item.data?.id || item.entityPath.replace('directories#', '');
+        return { id: dirId, orgId, name: item.data?.name || dirId, directorySize: item.data?.size || 0, lastSynced: item.data?.lastSynced || null };
+      }));
   } catch (err) {
     console.error('Error fetching directories:', err);
     res.status(500).json({ error: err.message });
   }
 });
 
-// GET /api/orgs/:orgId/dirs/:dirId/products - fetch all products for a directory
+// GET /api/orgs/:orgId/dirs/:dirId/products
 app.get('/api/orgs/:orgId/dirs/:dirId/products', async (req, res) => {
   try {
     const { orgId, dirId } = req.params;
-
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
-
-    if (!result.Item || !result.Item.projectdirs[dirId]) {
-      return res.json([]);
-    }
-
-    const products = Object.entries(result.Item.projectdirs[dirId].projects || {}).map(([projectId, project]) => ({
-      id: projectId,
-      orgId,
-      dirId,
-      name: project.name,
-      projectSize: project.projectSize,
-      lastSynced: project.lastSynced
+    const items = await queryEntityTable(CONFIGS_TABLE, orgId, `directories#${dirId}#configs#`);
+    res.json(items.map(item => {
+      const projectId = item.data?.id || item.entityPath.split('#configs#')[1];
+      return { id: projectId, orgId, dirId, name: item.data?.name || projectId, projectSize: item.data?.size || 0, lastSynced: item.data?.lastSynced || null };
     }));
-
-    res.json(products);
   } catch (err) {
     console.error('Error fetching products:', err);
     res.status(500).json({ error: err.message });
   }
 });
 
-// GET /api/orgs/:orgId/matdirs/:matDirId/groups - fetch all material groups for a material directory
+// GET /api/orgs/:orgId/matdirs/:matDirId/groups
 app.get('/api/orgs/:orgId/matdirs/:matDirId/groups', async (req, res) => {
   try {
     const { orgId, matDirId } = req.params;
-    console.log(`Fetching material groups for orgId: ${orgId}, matDirId: ${matDirId}`);
-
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
-
-    if (!result.Item) {
-      console.log(`Org ${orgId} not found`);
-      return res.json([]);
-    }
-
-    if (!result.Item.materialDirs) {
-      console.log(`No materialDirs found for org ${orgId}`);
-      return res.json([]);
-    }
-
-    if (!result.Item.materialDirs[matDirId]) {
-      console.log(`Material directory ${matDirId} not found for org ${orgId}`);
-      console.log(`Available matDirs:`, Object.keys(result.Item.materialDirs || {}));
-      return res.json([]);
-    }
-
-    const matDir = result.Item.materialDirs[matDirId];
-    console.log(`Material directory data:`, matDir);
-
-    const groups = Object.entries(matDir.materialgroups || {}).map(([groupId, group]) => ({
-      id: groupId,
-      orgId,
-      matDirId,
-      name: group.name || groupId,
-      groupSize: group.materialGroupSize || 0,
-      lastSynced: group.lastSynced,
-      materialCount: Object.keys(group.materials || {}).length
-    }));
-
-    console.log(`Found ${groups.length} material groups`);
-    res.json(groups);
+    const items = await queryEntityTable(MATGROUP_TABLE, orgId, `material-directories#${matDirId}#material-groups#`);
+    res.json(items
+      .filter(item => /^material-directories#[^#]+#material-groups#[^#]+$/.test(item.entityPath))
+      .map(item => {
+        const groupId = item.data?.id || item.entityPath.split('#material-groups#')[1];
+        return { id: groupId, orgId, matDirId, name: item.data?.name || groupId, groupSize: item.data?.size || 0, lastSynced: item.data?.lastSynced || null };
+      }));
   } catch (err) {
     console.error('Error fetching material groups:', err);
     res.status(500).json({ error: err.message });
   }
 });
 
-// GET /api/orgs/:orgId/matdirs/:matDirId/groups/:groupId/materials - fetch all materials for a material group
+// GET /api/orgs/:orgId/matdirs/:matDirId/groups/:groupId/materials
 app.get('/api/orgs/:orgId/matdirs/:matDirId/groups/:groupId/materials', async (req, res) => {
   try {
     const { orgId, matDirId, groupId } = req.params;
-
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
-
-    if (!result.Item || !result.Item.materialDirs[matDirId] || !result.Item.materialDirs[matDirId].materialgroups[groupId]) {
-      return res.json([]);
-    }
-
-    const materials = Object.entries(result.Item.materialDirs[matDirId].materialgroups[groupId].materials || {}).map(([materialId, material]) => ({
-      id: materialId,
-      orgId,
-      matDirId,
-      groupId,
-      name: material.name || materialId,
-      materialSize: material.materialSize || 0,
-      lastSynced: material.lastSynced
+    const items = await queryEntityTable(MATERIAL_TABLE, orgId, `material-directories#${matDirId}#material-groups#${groupId}#materials#`);
+    res.json(items.map(item => {
+      const materialId = item.data?.id || item.entityPath.split('#materials#')[1];
+      return { id: materialId, orgId, matDirId, groupId, name: item.data?.name || materialId, materialSize: item.data?.size || 0, lastSynced: item.data?.lastSynced || null };
     }));
-
-    res.json(materials);
   } catch (err) {
     console.error('Error fetching materials:', err);
     res.status(500).json({ error: err.message });
   }
 });
 
-// POST /api/sync/org/:orgId - trigger sync for an org
-app.post('/api/sync/org/:orgId', async (req, res) => {
+// ── Sync routes ──────────────────────────────────────────────
+
+app.post('/api/sync/org/:orgId', (req, res) => {
   const { orgId } = req.params;
-  const { orgName } = req.body;
-
-  triggerSync(['--org', orgId], res, async () => {
-    // Update org name and lastSynced timestamp after sync
-    if (orgName) {
-      await updateOrgLastSynced(orgId, orgName);
-    }
-  });
+  log('REQUEST', `POST /api/sync/org/${orgId}`);
+  triggerSync(['--org', orgId], res, orgId);
 });
 
-// POST /api/sync/dir/:orgId/:dirId - trigger sync for a dir
-app.post('/api/sync/dir/:orgId/:dirId', async (req, res) => {
+app.post('/api/sync/dir/:orgId/:dirId', (req, res) => {
   const { orgId, dirId } = req.params;
-  const { dirName } = req.body;
-
-  triggerSync(['--org', orgId, '--dir', dirId], res, async () => {
-    // Update directory lastSynced timestamp
-    if (dirName) {
-      await updateDirLastSynced(orgId, dirId, dirName);
-    }
-  });
+  log('REQUEST', `POST /api/sync/dir/${orgId}/${dirId}`);
+  triggerSync(['--org', orgId, '--dir', dirId], res, orgId);
 });
 
-// POST /api/sync/product/:orgId/:dirId/:productId - trigger sync for a product
-app.post('/api/sync/product/:orgId/:dirId/:productId', async (req, res) => {
+app.post('/api/sync/product/:orgId/:dirId/:productId', (req, res) => {
   const { orgId, dirId, productId } = req.params;
-  const { productName } = req.body;
-
-  triggerSync(['--org', orgId, '--dir', dirId, '--product', productId], res, async () => {
-    // Update product lastSynced timestamp
-    if (productName) {
-      await updateProductLastSynced(orgId, dirId, productId, productName);
-    }
-  });
+  log('REQUEST', `POST /api/sync/product/${orgId}/${dirId}/${productId}`);
+  triggerSync(['--org', orgId, '--dir', dirId, '--product', productId], res, orgId);
 });
 
-// POST /api/sync/matdir/:orgId/:matDirId - trigger sync for a material directory
-app.post('/api/sync/matdir/:orgId/:matDirId', async (req, res) => {
+app.post('/api/sync/matdir/:orgId/:matDirId', (req, res) => {
   const { orgId, matDirId } = req.params;
-  const { dirName } = req.body;
-
-  triggerSync(['--org', orgId, '--matdir', matDirId], res, async () => {
-    // Update material directory lastSynced timestamp
-    if (dirName) {
-      await updateMatDirLastSynced(orgId, matDirId, dirName);
-    }
-  });
+  log('REQUEST', `POST /api/sync/matdir/${orgId}/${matDirId}`);
+  triggerSync(['--org', orgId, '--matdir', matDirId], res, orgId);
 });
 
-// POST /api/sync/matgroup/:orgId/:matDirId/:groupId - trigger sync for a material group
-app.post('/api/sync/matgroup/:orgId/:matDirId/:groupId', async (req, res) => {
+app.post('/api/sync/matgroup/:orgId/:matDirId/:groupId', (req, res) => {
   const { orgId, matDirId, groupId } = req.params;
-  const { groupName } = req.body;
-
-  triggerSync(['--org', orgId, '--matdir', matDirId, '--matgroup', groupId], res, async () => {
-    // Update material group lastSynced timestamp
-    if (groupName) {
-      await updateMatGroupLastSynced(orgId, matDirId, groupId, groupName);
-    }
-  });
+  log('REQUEST', `POST /api/sync/matgroup/${orgId}/${matDirId}/${groupId}`);
+  triggerSync(['--org', orgId, '--matdir', matDirId, '--matgroup', groupId], res, orgId);
 });
 
-// POST /api/sync/material/:orgId/:matDirId/:groupId/:materialId - trigger sync for a material
-app.post('/api/sync/material/:orgId/:matDirId/:groupId/:materialId', async (req, res) => {
+app.post('/api/sync/material/:orgId/:matDirId/:groupId/:materialId', (req, res) => {
   const { orgId, matDirId, groupId, materialId } = req.params;
-  const { materialName } = req.body;
-
-  triggerSync(['--org', orgId, '--matdir', matDirId, '--matgroup', groupId, '--material', materialId], res, async () => {
-    // Update material lastSynced timestamp
-    if (materialName) {
-      await updateMaterialLastSynced(orgId, matDirId, groupId, materialId, materialName);
-    }
-  });
+  log('REQUEST', `POST /api/sync/material/${orgId}/${matDirId}/${groupId}/${materialId}`);
+  triggerSync(['--org', orgId, '--matdir', matDirId, '--matgroup', groupId, '--material', materialId], res, orgId);
 });
 
-async function updateOrgLastSynced(orgId, orgName) {
-  try {
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
+// ── Sync engine ──────────────────────────────────────────────
 
-    if (result.Item) {
-      result.Item.name = orgName;
-      result.Item.lastSynced = new Date().toISOString();
+const SYNC_TIMEOUT_MS = 600000; // 10 minutes
 
-      await dynamodb.put({
-        TableName: DYNAMODB_TABLE,
-        Item: result.Item
-      }).promise();
-    }
-  } catch (err) {
-    console.error(`Failed to update org ${orgId}:`, err.message);
-  }
+function log(tag, ...msg) {
+  console.log(`[${new Date().toISOString()}] [${tag}]`, ...msg);
 }
 
-async function updateDirLastSynced(orgId, dirId, dirName) {
-  try {
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
+// io is assigned after the http server is created below
+let io;
 
-    if (result.Item && result.Item.projectdirs[dirId]) {
-      result.Item.projectdirs[dirId].name = dirName;
-      result.Item.projectdirs[dirId].lastSynced = new Date().toISOString();
+function triggerSync(args, res, orgId) {
+  const label = args.join(' ');
+  const startTime = Date.now();
+  log('SYNC', `Starting: node sync_sizes.js ${label}`);
 
-      await dynamodb.put({
-        TableName: DYNAMODB_TABLE,
-        Item: result.Item
-      }).promise();
-    }
-  } catch (err) {
-    console.error(`Failed to update dir ${dirId}:`, err.message);
-  }
-}
+  // Respond immediately so the client isn't blocked
+  res.json({ status: 'started' });
 
-async function updateProductLastSynced(orgId, dirId, productId, productName) {
-  try {
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
-
-    if (result.Item && result.Item.projectdirs[dirId] && result.Item.projectdirs[dirId].projects[productId]) {
-      result.Item.projectdirs[dirId].projects[productId].name = productName;
-      result.Item.projectdirs[dirId].projects[productId].lastSynced = new Date().toISOString();
-
-      await dynamodb.put({
-        TableName: DYNAMODB_TABLE,
-        Item: result.Item
-      }).promise();
-    }
-  } catch (err) {
-    console.error(`Failed to update product ${productId}:`, err.message);
-  }
-}
-
-async function updateMatDirLastSynced(orgId, matDirId, matDirName) {
-  try {
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
-
-    if (result.Item && result.Item.materialDirs[matDirId]) {
-      result.Item.materialDirs[matDirId].name = matDirName;
-      result.Item.materialDirs[matDirId].lastSynced = new Date().toISOString();
-
-      await dynamodb.put({
-        TableName: DYNAMODB_TABLE,
-        Item: result.Item
-      }).promise();
-    }
-  } catch (err) {
-    console.error(`Failed to update material directory ${matDirId}:`, err.message);
-  }
-}
-
-async function updateMatGroupLastSynced(orgId, matDirId, groupId, groupName) {
-  try {
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
-
-    if (result.Item && result.Item.materialDirs[matDirId] && result.Item.materialDirs[matDirId].materialgroups[groupId]) {
-      result.Item.materialDirs[matDirId].materialgroups[groupId].name = groupName;
-      result.Item.materialDirs[matDirId].materialgroups[groupId].lastSynced = new Date().toISOString();
-
-      await dynamodb.put({
-        TableName: DYNAMODB_TABLE,
-        Item: result.Item
-      }).promise();
-    }
-  } catch (err) {
-    console.error(`Failed to update material group ${groupId}:`, err.message);
-  }
-}
-
-async function updateMaterialLastSynced(orgId, matDirId, groupId, materialId, materialName) {
-  try {
-    const result = await dynamodb.get({
-      TableName: DYNAMODB_TABLE,
-      Key: { orgId }
-    }).promise();
-
-    if (result.Item && result.Item.materialDirs[matDirId] && result.Item.materialDirs[matDirId].materialgroups[groupId] && result.Item.materialDirs[matDirId].materialgroups[groupId].materials[materialId]) {
-      result.Item.materialDirs[matDirId].materialgroups[groupId].materials[materialId].name = materialName;
-      result.Item.materialDirs[matDirId].materialgroups[groupId].materials[materialId].lastSynced = new Date().toISOString();
-
-      await dynamodb.put({
-        TableName: DYNAMODB_TABLE,
-        Item: result.Item
-      }).promise();
-    }
-  } catch (err) {
-    console.error(`Failed to update material ${materialId}:`, err.message);
-  }
-}
-
-function triggerSync(args, res, onComplete) {
   const proc = spawn('node', [path.join(__dirname, 'sync_sizes.js'), ...args], {
     stdio: 'pipe',
     detached: false
   });
 
-  let output = '';
+  log('SYNC', `Child process spawned (pid ${proc.pid})`);
+
   let errorOutput = '';
 
+  const killTimer = setTimeout(() => {
+    log('SYNC', `TIMEOUT after ${SYNC_TIMEOUT_MS / 60000} min — killing pid ${proc.pid}`);
+    proc.kill('SIGTERM');
+    io?.to(orgId).emit('sync:error', { orgId, error: `Sync timed out after ${SYNC_TIMEOUT_MS / 60000} minutes` });
+  }, SYNC_TIMEOUT_MS);
+
   proc.stdout.on('data', (data) => {
-    output += data.toString();
+    const text = data.toString();
+    text.split('\n').filter(l => l.trim()).forEach(line => {
+      log('SYNC:stdout', line);
+      io?.to(orgId).emit('sync:log', { orgId, message: line });
+    });
   });
 
   proc.stderr.on('data', (data) => {
-    errorOutput += data.toString();
+    const text = data.toString();
+    errorOutput += text;
+    text.split('\n').filter(l => l.trim()).forEach(line => log('SYNC:stderr', line));
   });
 
-  proc.on('close', async (code) => {
+  proc.on('close', (code) => {
+    clearTimeout(killTimer);
+    const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+    log('SYNC', `Process exited — code=${code} elapsed=${elapsed}s args="${label}"`);
+
     if (code === 0) {
-      if (onComplete) {
-        await onComplete();
-      }
-      res.json({
-        status: 'success',
-        message: 'Sync completed',
-        output: output.split('\n').filter(l => l.trim())
-      });
+      io?.to(orgId).emit('sync:done', { orgId });
     } else {
-      res.status(500).json({
-        status: 'error',
-        message: 'Sync failed',
-        error: errorOutput
-      });
+      log('SYNC', `Non-zero exit — stderr:\n${errorOutput}`);
+      io?.to(orgId).emit('sync:error', { orgId, error: errorOutput || 'Sync failed' });
     }
   });
 
   proc.on('error', (err) => {
-    res.status(500).json({
-      status: 'error',
-      message: 'Failed to start sync',
-      error: err.message
-    });
+    clearTimeout(killTimer);
+    log('SYNC', `Spawn error: ${err.message}`);
+    io?.to(orgId).emit('sync:error', { orgId, error: err.message });
   });
 }
 
-app.listen(PORT, () => {
-  console.log(`Storage Dashboard API running on http://localhost:${PORT}`);
-  console.log(`DynamoDB Table: ${DYNAMODB_TABLE}`);
-  console.log(`AWS Region: ${AWS_REGION}`);
+// ── HTTP + Socket.IO server ──────────────────────────────────
+
+const httpServer = http.createServer(app);
+
+io = new Server(httpServer, {
+  cors: { origin: '*', methods: ['GET', 'POST'] }
 });
+
+io.on('connection', (socket) => {
+  log('SOCKET', `Client connected: ${socket.id}`);
+
+  socket.on('join:sync', (orgId) => {
+    socket.join(orgId);
+    log('SOCKET', `Client ${socket.id} joined room: ${orgId}`);
+  });
+
+  socket.on('disconnect', () => {
+    log('SOCKET', `Client disconnected: ${socket.id}`);
+  });
+});
+
+const server = httpServer.listen(PORT, () => {
+  console.log(`Storage Dashboard API running on http://localhost:${PORT}`);
+  console.log(`Entity region: ${ENTITY_REGION}`);
+  console.log(`ORG_TABLE: ${ORG_TABLE} | DIR_TABLE: ${DIR_TABLE} | CONFIGS_TABLE: ${CONFIGS_TABLE}`);
+  console.log(`MATDIR_TABLE: ${MATDIR_TABLE} | MATGROUP_TABLE: ${MATGROUP_TABLE} | MATERIAL_TABLE: ${MATERIAL_TABLE}`);
+});
+
+server.timeout = 660000;

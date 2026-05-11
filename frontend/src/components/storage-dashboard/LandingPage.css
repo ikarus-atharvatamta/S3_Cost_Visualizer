@@ -1,3 +1,19 @@
+.cell-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  opacity: 0.4;
+  animation: cell-spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes cell-spin {
+  to { transform: rotate(360deg); }
+}
+
 .landing-page {
   display: grid;
   grid-template-rows: auto auto 1fr;
@@ -83,6 +99,7 @@
 .data-table thead {
   position: sticky;
   top: 0;
+  z-index: 2;
   background: var(--surface-2);
   border-bottom: 1px solid var(--line);
 }
