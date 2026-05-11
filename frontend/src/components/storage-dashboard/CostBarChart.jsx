@@ -16,74 +16,6 @@ import './CostBarChart.css';
 const hoverLabelGlowPlugin = {
   id: 'hoverLabelGlow',
 
-  // Draw a pulsing column highlight *behind* the bars
-  beforeDatasetsDraw(chart) {
-    const hoveredOrgId = chart._hoveredOrgId;
-    const sortedData = chart._sortedData;
-    if (!hoveredOrgId || !sortedData) return;
-
-    const idx = sortedData.findIndex(d => d.id === hoveredOrgId);
-    if (idx < 0) return;
-
-    let barX = null, barWidth = null;
-    for (let i = 0; i < chart.data.datasets.length; i++) {
-      const meta = chart.getDatasetMeta(i);
-      const el = meta?.data?.[idx];
-      if (el && meta.visible !== false) { barX = el.x; barWidth = el.width; break; }
-    }
-    if (barX === null || !barWidth) return;
-
-    const ca = chart.chartArea;
-    const phase = chart._glowPhase ?? 0;
-    const pulse = (Math.sin(phase) + 1) / 2;
-    const alpha = pulse * 0.18 + 0.08;
-
-    const ctx = chart.ctx;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(ca.left, ca.top, ca.right - ca.left, ca.bottom - ca.top);
-    ctx.clip();
-
-    const grad = ctx.createLinearGradient(0, ca.bottom, 0, ca.top);
-    grad.addColorStop(0, 'rgba(255,255,255,0)');
-    grad.addColorStop(0.5, `rgba(255,255,255,${alpha})`);
-    grad.addColorStop(1, `rgba(255,255,255,${alpha * 0.5})`);
-    ctx.fillStyle = grad;
-    ctx.fillRect(barX - barWidth / 2 - 4, ca.top, barWidth + 8, ca.bottom - ca.top);
-    ctx.restore();
-  },
-
-  // Draw glowing white border around each bar segment in the hovered column
-  afterDatasetsDraw(chart) {
-    const hoveredOrgId = chart._hoveredOrgId;
-    const sortedData = chart._sortedData;
-    if (!hoveredOrgId || !sortedData) return;
-
-    const idx = sortedData.findIndex(d => d.id === hoveredOrgId);
-    if (idx < 0) return;
-
-    const phase = chart._glowPhase ?? 0;
-    const alpha = (Math.sin(phase) + 1) / 2 * 0.7 + 0.3;
-
-    const ctx = chart.ctx;
-    ctx.save();
-    ctx.shadowColor = `rgba(255,255,255,${alpha})`;
-    ctx.shadowBlur = 10;
-    ctx.strokeStyle = `rgba(255,255,255,${alpha * 0.9})`;
-    ctx.lineWidth = 1.5;
-
-    for (let i = 0; i < chart.data.datasets.length; i++) {
-      const meta = chart.getDatasetMeta(i);
-      const el = meta?.data?.[idx];
-      if (!el || meta.visible === false) continue;
-      const barH = Math.abs(el.base - el.y);
-      if (barH < 1) continue;
-      ctx.strokeRect(el.x - el.width / 2, Math.min(el.y, el.base), el.width, barH);
-    }
-
-    ctx.restore();
-  },
-
   // Draw glowing x-axis label text on top
   afterDraw(chart) {
     const hoveredOrgId = chart._hoveredOrgId;
@@ -93,6 +25,10 @@ const hoverLabelGlowPlugin = {
     const idx = sortedData.findIndex(d => d.id === hoveredOrgId);
     if (idx < 0) return;
 
+    const phase = chart._glowPhase ?? 0;
+    const alpha = (Math.sin(phase) + 1) / 2 * 0.7 + 0.3;
+
+    const ctx = chart.ctx;
     const scale = chart.scales.x;
     const items = scale._labelItems;
     if (!items?.[idx]) return;
@@ -102,10 +38,6 @@ const hoverLabelGlowPlugin = {
     const label = Array.isArray(raw) ? raw[0] : raw;
     if (!label) return;
 
-    const phase = chart._glowPhase ?? 0;
-    const alpha = (Math.sin(phase) + 1) / 2 * 0.7 + 0.3;
-
-    const ctx = chart.ctx;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rotation);
@@ -118,7 +50,8 @@ const hoverLabelGlowPlugin = {
     ctx.fillText(label, 0, 0);
     ctx.fillText(label, 0, 0);
     ctx.restore();
-  }
+  },
+
 };
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, hoverLabelGlowPlugin);
@@ -142,6 +75,7 @@ const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     if (!chartRef.current) return;
 
     chartRef.current._hoveredOrgId = hoveredOrgId;
+    chartRef.current.update('none');
 
     if (!hoveredOrgId) {
       glowPhaseRef.current = 0;
@@ -164,6 +98,13 @@ const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     animFrameRef.current = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animFrameRef.current);
   }, [hoveredOrgId]);
+
+  // Ensure chart updates when data/details change (even during hover)
+  useEffect(() => {
+    if (chartRef.current) {
+      chartRef.current.update('none');
+    }
+  }, [data, details]);
 
   // Keep _sortedData current after every render so the plugin index lookup is always fresh
   useLayoutEffect(() => {

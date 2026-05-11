@@ -25,49 +25,9 @@ const hoverLabelGlowPlugin = {
     if (idx < 0) return;
 
     const phase = chart._glowPhase ?? 0;
-    const pulse = (Math.sin(phase) + 1) / 2;
-    const alpha = pulse * 0.7 + 0.3;
+    const alpha = (Math.sin(phase) + 1) / 2 * 0.7 + 0.3;
 
     const ctx = chart.ctx;
-
-    // 1 — column highlight (gradient behind bars)
-    let barX = null, barWidth = null;
-    for (let i = 0; i < chart.data.datasets.length; i++) {
-      const el = chart.getDatasetMeta(i)?.data?.[idx];
-      if (el && chart.isDatasetVisible(i)) { barX = el.x; barWidth = el.width; break; }
-    }
-    if (barX !== null && barWidth) {
-      const ca = chart.chartArea;
-      const colAlpha = pulse * 0.12 + 0.05;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(ca.left, ca.top, ca.right - ca.left, ca.bottom - ca.top);
-      ctx.clip();
-      const grad = ctx.createLinearGradient(0, ca.bottom, 0, ca.top);
-      grad.addColorStop(0, 'rgba(255,255,255,0)');
-      grad.addColorStop(0.5, `rgba(255,255,255,${colAlpha})`);
-      grad.addColorStop(1, `rgba(255,255,255,${colAlpha * 0.5})`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(barX - barWidth / 2 - 4, ca.top, barWidth + 8, ca.bottom - ca.top);
-      ctx.restore();
-    }
-
-    // 2 — glowing white border around each bar segment in the hovered column
-    ctx.save();
-    ctx.shadowColor = `rgba(255,255,255,${alpha})`;
-    ctx.shadowBlur = 10;
-    ctx.strokeStyle = `rgba(255,255,255,${alpha * 0.9})`;
-    ctx.lineWidth = 1.5;
-    for (let i = 0; i < chart.data.datasets.length; i++) {
-      const el = chart.getDatasetMeta(i)?.data?.[idx];
-      if (!el || !chart.isDatasetVisible(i)) continue;
-      const barH = Math.abs(el.base - el.y);
-      if (barH < 1) continue;
-      ctx.strokeRect(el.x - el.width / 2, Math.min(el.y, el.base), el.width, barH);
-    }
-    ctx.restore();
-
-    // 3 — glowing x-axis label
     const scale = chart.scales.x;
     const items = scale._labelItems;
     if (!items?.[idx]) return;
@@ -111,6 +71,7 @@ const StorageBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     if (!chartRef.current) return;
 
     chartRef.current._hoveredOrgId = hoveredOrgId;
+    chartRef.current.update('none');
 
     if (!hoveredOrgId) {
       glowPhaseRef.current = 0;
@@ -133,6 +94,13 @@ const StorageBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     animFrameRef.current = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animFrameRef.current);
   }, [hoveredOrgId]);
+
+  // Ensure chart updates when data/details change (even during hover)
+  useEffect(() => {
+    if (chartRef.current) {
+      chartRef.current.update('none');
+    }
+  }, [data, details]);
 
   useLayoutEffect(() => {
     if (chartRef.current) chartRef.current._sortedData = sortedData; // eslint-disable-line

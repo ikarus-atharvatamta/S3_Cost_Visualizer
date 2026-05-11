@@ -115,6 +115,20 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
     });
   };
 
+  const calculateTotalStorage = () => {
+    return Object.values(orgDetails).reduce((sum, detail) => sum + (detail.orgSize || 0), 0);
+  };
+
+  const calculateTotalCost = () => {
+    return Object.entries(orgDetails).reduce((sum, [, detail]) => {
+      const totalSizeGB = (detail.orgSize || 0) / (1024 ** 3);
+      const s3 = totalSizeGB * 0.023;
+      const sync = (totalSizeGB / 100) * 0.0004;
+      const dynamodb = (totalSizeGB / 100) * 0.25;
+      return sum + s3 + sync + dynamodb;
+    }, 0);
+  };
+
   const filteredOrgs = orgs.filter(org =>
     org.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -122,7 +136,19 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
   return (
     <div className="landing-page">
       <div className="page-header">
-        <h1 className="page-title">Organizations</h1>
+        <div className="header-content">
+          <h1 className="page-title">Organizations</h1>
+          <div className="stats-cards">
+            <div className="stat-card">
+              <div className="stat-label">Total Storage</div>
+              <div className="stat-value">{formatBytes(calculateTotalStorage())}</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-label">Total Cost</div>
+              <div className="stat-value">${calculateTotalCost().toFixed(2)}/mo</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="charts-grid">
