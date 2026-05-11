@@ -1,290 +1,178 @@
-# Ikarus Delta Storage Cost Dashboard
+# Ikarus Storage Dashboard
 
-A comprehensive system for monitoring AWS S3 storage costs and usage across organizations, directories, and products.
+AWS S3 storage cost dashboard with hierarchical navigation and real-time sync.
 
-## System Overview
+## Project Structure
 
-The system consists of three components:
-
-1. **sync_sizes.js** - Node.js script that scans S3, cross-references Firestore hierarchy, calculates costs, and writes to DynamoDB
-2. **query_api.js** - Express backend API that serves data from DynamoDB to the React frontend
-3. **React StorageDashboard** - Interactive dashboard for visualizing storage usage and costs
+```
+ikarus-delta-storage-fix/
+├── frontend/              # React + Vite frontend
+│   ├── src/              # React components and assets
+│   ├── index.html        # HTML entry point
+│   ├── package.json      # Frontend dependencies
+│   ├── vite.config.js    # Vite configuration
+│   ├── tailwind.config.js
+│   └── .env              # Frontend environment (VITE_API_BASE_URL)
+│
+├── backend/              # Express API + Sync
+│   ├── query_api.js      # REST API server
+│   ├── sync_sizes.js     # S3 to DynamoDB sync script
+│   ├── seed_mock_data.js # Mock data seeding
+│   ├── docs/             # Firestore export and documentation
+│   ├── package.json      # Backend dependencies
+│   └── .env              # Backend environment (AWS credentials, DB config)
+│
+├── .gitignore
+└── README.md
+```
 
 ## Setup
 
 ### Prerequisites
-
-- Node.js 14+
-- AWS account with:
-  - S3 bucket: `ikarus-delta-hierarchial-assets-storage`
-  - DynamoDB table: `ikarus-delta-size-registry`
-  - AWS credentials (Access Key ID and Secret Access Key)
-- Firestore export JSON file with organization hierarchy
+- Node.js >= 14.0.0
+- AWS credentials with S3 and DynamoDB access
+- npm or yarn
 
 ### Installation
 
-1. Install dependencies:
+1. **Install Backend Dependencies**
+   ```bash
+   cd backend
+   npm install
+   ```
+
+2. **Install Frontend Dependencies**
+   ```bash
+   cd ../frontend
+   npm install
+   ```
+
+3. **Configure Environment Variables**
+
+   **Backend** (`backend/.env`):
+   ```env
+   AWS_REGION=ap-south-1
+   AWS_ACCESS_KEY_ID=your_access_key
+   AWS_SECRET_ACCESS_KEY=your_secret_key
+   S3_BUCKET_NAME=your_bucket_name
+   DYNAMODB_TABLE_NAME=your_table_name
+   FIRESTORE_EXPORT_PATH=./docs/output_structure.json
+   ORG_TABLE_REGION=us-east-1
+   ORG_DYNAMODB_TABLE_NAME=your_org_table
+   PORT=3003
+   ```
+
+   **Frontend** (`frontend/.env`):
+   ```env
+   VITE_API_BASE_URL=http://localhost:3003
+   ```
+
+## Running the Application
+
+### Development Mode
+
+**Terminal 1 - Start Backend API:**
 ```bash
-npm install
+cd backend
+npm run dev
+# Server runs on http://localhost:3003
 ```
 
-2. Create `.env` file (copy from `.env.example`):
+**Terminal 2 - Start Frontend:**
 ```bash
-cp .env.example .env
+cd frontend
+npm run dev
+# Frontend runs on http://localhost:3001 (opens automatically)
 ```
 
-3. Update `.env` with your AWS credentials:
-```env
-AWS_REGION=ap-south-1
-AWS_ACCESS_KEY_ID=your_key_here
-AWS_SECRET_ACCESS_KEY=your_secret_here
-S3_BUCKET_NAME=ikarus-delta-hierarchial-assets-storage
-DYNAMODB_TABLE_NAME=ikarus-delta-size-registry
-FIRESTORE_EXPORT_PATH=./firestore_organizations_nested_export.json
-```
+### Production Build
 
-4. Place your Firestore export JSON file as `firestore_organizations_nested_export.json`
-
-### DynamoDB Table Setup
-
-Create a DynamoDB table with the following schema:
-
-```
-Table Name: ikarus-delta-size-registry
-Partition Key (pk): String
-Sort Key (sk): String
-```
-
-## Usages
-
-### Syncing S3 Data
-
-#### Full bucket sync (all organizations):
+**Build Frontend:**
 ```bash
-npm run sync
-# or
-node sync_sizes.js
+cd frontend
+npm run build
+# Output in dist/
 ```
 
-#### Sync specific organization:
+**Run Backend:**
 ```bash
-node sync_sizes.js --org org-123
-```
-
-#### Sync specific directory:
-```bash
-node sync_sizes.js --org org-123 --dir dir-456
-```
-
-#### Sync specific product:
-```bash
-node sync_sizes.js --org org-123 --dir dir-456 --product prod-123
-```
-
-### Running the API
-
-```bash
+cd backend
 npm start
-# or
-npm run api
-# or
-node query_api.js
 ```
 
-The API will start on `http://localhost:3001`
+## Sync Operations
 
-### Using the React Dashboard
-
-Import the `StorageDashboard` component into your React app:
-
-```jsx
-import StorageDashboard from './components/storage-dashboard/StorageDashboard';
-
-function App() {
-  return (
-    <StorageDashboard apiBaseUrl="http://localhost:3001" />
-  );
-}
-
-export default App;
+### Full S3 to DynamoDB Sync
+Scans entire S3 bucket and syncs all organizations to DynamoDB:
+```bash
+cd backend
+npm run sync
 ```
 
-## API Endpoints
-
-### GET /api/orgs
-Fetch all organizations with aggregated storage and cost data.
-
-**Response:**
-```json
-[
-  {
-    "pk": "ORG#org-123",
-    "sk": "ORG",
-    "level": "ORG",
-    "name": "Acme Manufacturing",
-    "totalAssets": 1500,
-    "assetsSize": 1099511627776,
-    "masterJsonSize": 107374182,
-    "totalSize": 1099619001958,
-    "sizeReadable": "1.00 TB",
-    "s3StorageCost": 25.00,
-    "s3SyncCost": 0.77,
-    "dynamoDbCost": 0.38,
-    "totalCost": 26.15,
-    "lastSyncedAt": "2025-05-07T10:30:00Z"
-  }
-]
+### Sync Specific Organization
+```bash
+npm run sync:org -- --org orgId
 ```
 
-### GET /api/orgs/:orgId/dirs
-Fetch all directories under an organization.
-
-**Response:** Array of directory objects with same fields as above
-
-### GET /api/orgs/:orgId/dirs/:dirId/products
-Fetch all products under a directory.
-
-**Response:** Array of product objects with same fields as above
-
-### POST /api/sync/org/:orgId
-Trigger sync for a specific organization. Returns when sync completes.
-
-### POST /api/sync/dir/:orgId/:dirId
-Trigger sync for a specific directory.
-
-### POST /api/sync/product/:orgId/:dirId/:productId
-Trigger sync for a specific product.
-
-## DynamoDB Data Structure
-
-### Organization Entry
-```
-pk: ORG#org-123
-sk: ORG
-level: ORG
-name: "Acme Manufacturing"
-... (cost and size fields)
+### Sync Specific Directory
+```bash
+npm run sync:dir -- --org orgId --dir dirId
 ```
 
-### Directory Entry
-```
-pk: ORG#org-123
-sk: DIR#dir-456
-level: DIR
-name: "Product Development"
-... (cost and size fields)
-```
-
-### Product Entry
-```
-pk: ORG#org-123
-sk: DIR#dir-456#PRODUCT#prod-123
-level: PRODUCT
-name: "Widget A"
-... (cost and size fields)
-```
-
-## Cost Calculation
-
-Costs are calculated using ap-south-1 pricing:
-
-- **S3 Storage:** $0.025 per GB per month
-- **S3 Sync:** $0.0007 per GB per month
-- **DynamoDB:** $0.00025 per write operation
-
-Total cost = (Assets Size + master.json Size) × (S3 Storage + S3 Sync) + Asset Count × DynamoDB
-
-## React Component Structure
-
-```
-src/components/storage-dashboard/
-├── StorageDashboard.jsx          # Main component, handles navigation
-├── LandingPage.jsx               # Organizations view
-├── DirectoryPage.jsx             # Directories view
-├── ProductPage.jsx               # Products view
-├── Breadcrumb.jsx                # Navigation breadcrumb
-├── StorageBarChart.jsx           # Storage usage chart
-├── CostBarChart.jsx              # Cost breakdown chart
-├── SyncButton.jsx                # Sync trigger button
-└── CostBreakdownTooltip.jsx      # Cost tooltip component
+### Sync Specific Product
+```bash
+npm run sync:product -- --org orgId --dir dirId --product productId
 ```
 
 ## Features
 
-### Dashboard Views
+- **Hierarchical Organization**: Organizations → Directories → Products → Materials
+- **Material Directories**: Material Directories → Material Groups → Materials
+- **Real-time Sync**: Sync data directly from dashboard or via CLI
+- **Storage Analytics**: View storage sizes at all hierarchy levels
+- **Cost Tracking**: Estimated S3 costs based on storage size
+- **Search**: Filter items at every hierarchy level
+- **Dark Theme**: Modern dark UI with responsive charts
 
-1. **Landing Page (Organizations)**
-   - Bar chart showing storage usage by organization
-   - Bar chart showing total monthly costs by organization
-   - Table with detailed metrics and sync buttons
-   - Click rows to drill down to directories
+## API Endpoints
 
-2. **Directory View**
-   - Same layout as landing page, scoped to selected org
-   - Shows all directories in that organization
-   - Click rows to drill down to products
+See `backend/query_api.js` for complete API documentation.
 
-3. **Product View**
-   - Same layout, scoped to selected directory
-   - Shows all products in that directory
-   - Detailed product-level metrics
+**Key Endpoints:**
+- `GET /api/orgs` - List all organizations
+- `GET /api/orgs/{orgId}` - Organization details
+- `GET /api/orgs/{orgId}/dirs/{dirId}/products` - Products in directory
+- `POST /api/sync/org/{orgId}` - Sync organization
+- `POST /api/sync/dir/{orgId}/{dirId}` - Sync directory
+- `POST /api/sync/product/{orgId}/{dirId}/{productId}` - Sync product
 
-### Breadcrumb Navigation
-- Clickable breadcrumb trail at top
-- Navigate back to any previous level
-- Shows: All Orgs → Org Name → Dir Name
+## Scripts
 
-### Sync Controls
-- Per-row sync buttons at any level
-- Clicking triggers scoped sync via API
-- Shows loading spinner during sync
-- Auto-refreshes data on completion
+### Backend Scripts
+- `npm run dev` - Start API server
+- `npm run sync` - Full S3 sync
+- `npm run seed` - Seed mock data
+- `npm run test:dirs` - Test directory endpoints
+- `npm run test:all` - Test all endpoints
 
-### Sorting and Filtering
-- Sort storage by ascending/descending
-- Sort costs by ascending/descending
-- Instant UI update without page reload
+### Frontend Scripts
+- `npm run dev` - Start dev server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
 
 ## Troubleshooting
 
-### Sync fails with "Firestore export not found"
-Ensure `firestore_organizations_nested_export.json` exists in the project root.
+**Port Already in Use:**
+- Change port in backend/.env or frontend vite.config.js
 
-### API returns empty results
-- Verify DynamoDB table exists and has data
-- Check AWS credentials in `.env`
-- Verify AWS region matches
+**AWS Credentials Error:**
+- Verify credentials in `backend/.env`
+- Check AWS IAM permissions for S3 and DynamoDB
 
-### React component not rendering
-- Ensure API is running on the configured port
-- Check browser console for CORS errors
-- Verify API base URL in StorageDashboard props
+**DynamoDB Item Size Exceeded:**
+- Some organizations exceed 400KB limit
+- Requires data structure optimization (split into separate items)
 
-### High DynamoDB costs
-- Consider reducing sync frequency
-- Use scoped syncs (--org, --dir, --product) for incremental updates
-- Batch syncs to off-peak hours
+## License
 
-## Security Notes
-
-- **Never commit `.env` file** - it contains AWS credentials
-- Use `.env` for local development only
-- For production, use AWS IAM roles or Secrets Manager
-- Restrict DynamoDB table access with IAM policies
-- Enable S3 bucket versioning and access logging
-
-## Performance Considerations
-
-- Initial full sync may take 10-30 minutes for large buckets
-- S3 ListObjectsV2 uses 1 request per 1000 objects (paginated)
-- DynamoDB writes batch similar items together
-- React charts optimize rendering with recharts
-
-## Future Enhancements
-
-- Export data to CSV/Excel
-- Custom date range filtering
-- Cost forecasting and trend analysis
-- Email alerts for cost thresholds
-- Integration with AWS Cost Explorer
-- Historical data archival
+MIT

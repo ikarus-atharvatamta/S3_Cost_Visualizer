@@ -4,12 +4,13 @@ import './App.css';
 
 function App() {
   // Set demoMode={true} to see empty UI without API calls
-  // Set demoMode={false} to fetch real data from API (requires API server running on 3002)
+  // Set demoMode={false} to fetch real data from API
   const DEMO_MODE = false;
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3003';
 
   return (
     <StorageDashboard
-      apiBaseUrl="http://localhost:3002"
+      apiBaseUrl={API_BASE_URL}
       demoMode={DEMO_MODE}
     />
   );

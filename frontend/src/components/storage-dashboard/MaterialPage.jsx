@@ -6,30 +6,36 @@ import SyncButton from './SyncButton';
 import Loading from './Loading';
 import './InnerPage.css';
 
-const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
-  const [products, setProducts] = useState([]);
+const MaterialPage = ({ apiBaseUrl, org, matDir, group, demoMode = false }) => {
+  const [materials, setMaterials] = useState([]);
   const [loading, setLoading] = useState(!demoMode);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (!demoMode) {
-      fetchProducts();
+      fetchMaterials();
     }
-  }, [org, dir, demoMode]);
+  }, [org, matDir, group, demoMode]);
 
-  const fetchProducts = async () => {
+  const fetchMaterials = async () => {
     setLoading(true);
     setError(null);
 
     try {
       const orgId = org.id || org.organizationId;
-      const dirId = dir.id;
-      const response = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}/dirs/${dirId}/products`);
-      setProducts(response.data);
+      const matDirId = matDir.id;
+      const groupId = group.id;
+      console.log(`Fetching materials for orgId: ${orgId}, matDirId: ${matDirId}, groupId: ${groupId}`);
+      console.log(`API URL: ${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups/${groupId}/materials`);
+      const response = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups/${groupId}/materials`);
+      console.log('Materials response:', response.data);
+      setMaterials(response.data);
     } catch (err) {
-      setError('Failed to fetch products');
-      console.error(err);
+      console.error('Error fetching materials:', err);
+      console.error('Error response:', err.response?.data);
+      console.error('Error status:', err.response?.status);
+      setError('Failed to fetch materials');
     } finally {
       setLoading(false);
     }
@@ -48,37 +54,22 @@ const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
   }
 
   const handleItemSynced = (itemId, lastSynced) => {
-    setProducts(prev => prev.map(product => product.id === itemId ? { ...product, lastSynced } : product));
+    setMaterials(prev => prev.map(material => material.id === itemId ? { ...material, lastSynced } : material));
 
-    // Fetch updated product details to get new size data
+    // Fetch updated material details to get new size data
     const orgId = org.id || org.organizationId;
-    const dirId = dir.id;
-    axios.get(`${apiBaseUrl}/api/orgs/${orgId}/dirs/${dirId}/products`)
+    const matDirId = matDir.id;
+    const groupId = group.id;
+    axios.get(`${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups/${groupId}/materials`)
       .then(res => {
-        setProducts(res.data);
+        setMaterials(res.data);
       })
-      .catch(err => console.error('Failed to fetch updated products:', err));
+      .catch(err => console.error('Failed to fetch updated materials:', err));
   };
 
   const orgId = org.id || org.organizationId;
-  const dirId = dir.id;
-
-  const createProductDetails = () => {
-    return Object.fromEntries(
-      products.map(p => [p.id, {
-        orgSize: p.projectSize || 0,
-        projectdirs: { default: { directorySize: p.projectSize || 0 } },
-        materialDirs: {},
-        lastSynced: p.lastSynced
-      }])
-    );
-  };
-
-  const productDetails = createProductDetails();
-
-  const filteredProducts = products.filter(product =>
-    product.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const matDirId = matDir.id;
+  const groupId = group.id;
 
   const formatBytes = (bytes) => {
     if (bytes === 0) return '0 B';
@@ -99,26 +90,43 @@ const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-      hour12: false
+      hour12: true
     });
   };
+
+  const createMaterialDetails = () => {
+    return Object.fromEntries(
+      materials.map(m => [m.id, {
+        orgSize: m.materialSize || 0,
+        projectdirs: { default: { directorySize: m.materialSize || 0 } },
+        materialDirs: {},
+        lastSynced: m.lastSynced
+      }])
+    );
+  };
+
+  const materialDetails = createMaterialDetails();
+
+  const filteredMaterials = materials.filter(material =>
+    material.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="inner-page">
       <div className="page-header-with-toggle">
-        <h1 className="page-title">Products in {dir.name}</h1>
+        <h1 className="page-title">Materials in {group.name}</h1>
       </div>
 
-      {filteredProducts.length > 0 && (
+      {filteredMaterials.length > 0 && (
         <div className="charts-grid">
-          <StorageBarChart data={filteredProducts} details={productDetails} />
-          <CostBarChart data={filteredProducts} details={productDetails} />
+          <StorageBarChart data={filteredMaterials} details={materialDetails} />
+          <CostBarChart data={filteredMaterials} details={materialDetails} />
         </div>
       )}
 
       <div className="data-card full-height">
         <div className="card-header">
-          <h2 className="card-title">Products</h2>
+          <h2 className="card-title">Materials</h2>
           <input
             type="text"
             className="search-input"
@@ -133,25 +141,25 @@ const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Project Size</th>
+                <th>Material Size</th>
                 <th>Last Synced</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filteredProducts.map((product) => (
-                <tr key={product.id}>
-                  <td className="table-name">{product.name}</td>
-                  <td>{formatBytes(product.projectSize || 0)}</td>
+              {filteredMaterials.map((material) => (
+                <tr key={material.id}>
+                  <td className="table-name">{material.name}</td>
+                  <td>{formatBytes(material.materialSize || 0)}</td>
                   <td className="table-date">
-                    {formatDateTimeIST(product.lastSynced)}
+                    {formatDateTimeIST(material.lastSynced)}
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <SyncButton
                       apiBaseUrl={apiBaseUrl}
-                      syncEndpoint={`/api/sync/product/${orgId}/${dirId}/${product.id}`}
-                      syncData={{ productName: product.name }}
-                      itemId={product.id}
+                      syncEndpoint={`/api/sync/material/${orgId}/${matDirId}/${groupId}/${material.id}`}
+                      syncData={{ materialName: material.name }}
+                      itemId={material.id}
                       onItemSynced={handleItemSynced}
                     />
                   </td>
@@ -165,4 +173,4 @@ const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
   );
 };
 
-export default ProductPage;
+export default MaterialPage;

@@ -284,7 +284,7 @@ app.post('/api/sync/matgroup/:orgId/:matDirId/:groupId', async (req, res) => {
   const { orgId, matDirId, groupId } = req.params;
   const { groupName } = req.body;
 
-  triggerSync(['--org', orgId, '--matdir', matDirId, '--group', groupId], res, async () => {
+  triggerSync(['--org', orgId, '--matdir', matDirId, '--matgroup', groupId], res, async () => {
     // Update material group lastSynced timestamp
     if (groupName) {
       await updateMatGroupLastSynced(orgId, matDirId, groupId, groupName);
@@ -297,7 +297,7 @@ app.post('/api/sync/material/:orgId/:matDirId/:groupId/:materialId', async (req,
   const { orgId, matDirId, groupId, materialId } = req.params;
   const { materialName } = req.body;
 
-  triggerSync(['--org', orgId, '--matdir', matDirId, '--group', groupId, '--material', materialId], res, async () => {
+  triggerSync(['--org', orgId, '--matdir', matDirId, '--matgroup', groupId, '--material', materialId], res, async () => {
     // Update material lastSynced timestamp
     if (materialName) {
       await updateMaterialLastSynced(orgId, matDirId, groupId, materialId, materialName);

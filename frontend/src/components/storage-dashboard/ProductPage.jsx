@@ -6,35 +6,30 @@ import SyncButton from './SyncButton';
 import Loading from './Loading';
 import './InnerPage.css';
 
-const MaterialGroupPage = ({ apiBaseUrl, org, matDir, onGroupClick, demoMode = false }) => {
-  const [groups, setGroups] = useState([]);
+const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(!demoMode);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (!demoMode) {
-      fetchGroups();
+      fetchProducts();
     }
-  }, [org, matDir, demoMode]);
+  }, [org, dir, demoMode]);
 
-  const fetchGroups = async () => {
+  const fetchProducts = async () => {
     setLoading(true);
     setError(null);
 
     try {
       const orgId = org.id || org.organizationId;
-      const matDirId = matDir.id;
-      console.log(`Fetching material groups for orgId: ${orgId}, matDirId: ${matDirId}`);
-      console.log(`API URL: ${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups`);
-      const response = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups`);
-      console.log('Material groups response:', response.data);
-      setGroups(response.data);
+      const dirId = dir.id;
+      const response = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}/dirs/${dirId}/products`);
+      setProducts(response.data);
     } catch (err) {
-      console.error('Error fetching material groups:', err);
-      console.error('Error response:', err.response?.data);
-      console.error('Error status:', err.response?.status);
-      setError('Failed to fetch material groups');
+      setError('Failed to fetch products');
+      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -53,20 +48,37 @@ const MaterialGroupPage = ({ apiBaseUrl, org, matDir, onGroupClick, demoMode = f
   }
 
   const handleItemSynced = (itemId, lastSynced) => {
-    setGroups(prev => prev.map(group => group.id === itemId ? { ...group, lastSynced } : group));
+    setProducts(prev => prev.map(product => product.id === itemId ? { ...product, lastSynced } : product));
 
-    // Fetch updated material group details to get new size data
+    // Fetch updated product details to get new size data
     const orgId = org.id || org.organizationId;
-    const matDirId = matDir.id;
-    axios.get(`${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups`)
+    const dirId = dir.id;
+    axios.get(`${apiBaseUrl}/api/orgs/${orgId}/dirs/${dirId}/products`)
       .then(res => {
-        setGroups(res.data);
+        setProducts(res.data);
       })
-      .catch(err => console.error('Failed to fetch updated material groups:', err));
+      .catch(err => console.error('Failed to fetch updated products:', err));
   };
 
   const orgId = org.id || org.organizationId;
-  const matDirId = matDir.id;
+  const dirId = dir.id;
+
+  const createProductDetails = () => {
+    return Object.fromEntries(
+      products.map(p => [p.id, {
+        orgSize: p.projectSize || 0,
+        projectdirs: { default: { directorySize: p.projectSize || 0 } },
+        materialDirs: {},
+        lastSynced: p.lastSynced
+      }])
+    );
+  };
+
+  const productDetails = createProductDetails();
+
+  const filteredProducts = products.filter(product =>
+    product.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const formatBytes = (bytes) => {
     if (bytes === 0) return '0 B';
@@ -87,43 +99,26 @@ const MaterialGroupPage = ({ apiBaseUrl, org, matDir, onGroupClick, demoMode = f
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-      hour12: false
+      hour12: true
     });
   };
-
-  const createGroupDetails = () => {
-    return Object.fromEntries(
-      groups.map(g => [g.id, {
-        orgSize: g.groupSize || 0,
-        projectdirs: { default: { directorySize: g.groupSize || 0 } },
-        materialDirs: {},
-        lastSynced: g.lastSynced
-      }])
-    );
-  };
-
-  const groupDetails = createGroupDetails();
-
-  const filteredGroups = groups.filter(group =>
-    group.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
 
   return (
     <div className="inner-page">
       <div className="page-header-with-toggle">
-        <h1 className="page-title">Material Groups in {matDir.name}</h1>
+        <h1 className="page-title">Products in {dir.name}</h1>
       </div>
 
-      {filteredGroups.length > 0 && (
+      {filteredProducts.length > 0 && (
         <div className="charts-grid">
-          <StorageBarChart data={filteredGroups} details={groupDetails} />
-          <CostBarChart data={filteredGroups} details={groupDetails} />
+          <StorageBarChart data={filteredProducts} details={productDetails} />
+          <CostBarChart data={filteredProducts} details={productDetails} />
         </div>
       )}
 
       <div className="data-card full-height">
         <div className="card-header">
-          <h2 className="card-title">Material Groups</h2>
+          <h2 className="card-title">Products</h2>
           <input
             type="text"
             className="search-input"
@@ -138,31 +133,25 @@ const MaterialGroupPage = ({ apiBaseUrl, org, matDir, onGroupClick, demoMode = f
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Materials</th>
-                <th>Group Size</th>
+                <th>Project Size</th>
                 <th>Last Synced</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filteredGroups.map((group) => (
-                <tr
-                  key={group.id}
-                  onClick={() => onGroupClick(group)}
-                  className="clickable"
-                >
-                  <td className="table-name link">{group.name}</td>
-                  <td>{group.materialCount || 0}</td>
-                  <td>{formatBytes(group.groupSize || 0)}</td>
+              {filteredProducts.map((product) => (
+                <tr key={product.id}>
+                  <td className="table-name">{product.name}</td>
+                  <td>{formatBytes(product.projectSize || 0)}</td>
                   <td className="table-date">
-                    {formatDateTimeIST(group.lastSynced)}
+                    {formatDateTimeIST(product.lastSynced)}
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <SyncButton
                       apiBaseUrl={apiBaseUrl}
-                      syncEndpoint={`/api/sync/matgroup/${orgId}/${matDirId}/${group.id}`}
-                      syncData={{ groupName: group.name }}
-                      itemId={group.id}
+                      syncEndpoint={`/api/sync/product/${orgId}/${dirId}/${product.id}`}
+                      syncData={{ productName: product.name }}
+                      itemId={product.id}
                       onItemSynced={handleItemSynced}
                     />
                   </td>
@@ -176,4 +165,4 @@ const MaterialGroupPage = ({ apiBaseUrl, org, matDir, onGroupClick, demoMode = f
   );
 };
 
-export default MaterialGroupPage;
+export default ProductPage;

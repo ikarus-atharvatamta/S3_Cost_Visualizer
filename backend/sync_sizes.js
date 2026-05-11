@@ -13,7 +13,7 @@ const FIRESTORE_PATH = process.env.FIRESTORE_EXPORT_PATH || './firestore_organiz
 const s3 = new AWS.S3({ region: AWS_REGION });
 const dynamodb = new AWS.DynamoDB.DocumentClient({ region: AWS_REGION });
 
-const args = parseArgs();
+const scope = parseScope();
 
 async function main() {
   try {
@@ -23,11 +23,11 @@ async function main() {
     console.log('Building org/dir/product lookup...');
     const lookup = buildLookup(firebaseHierarchy);
 
-    console.log('Scanning S3 bucket...');
+    console.log('Scanning S3 bucket for scope:', JSON.stringify(scope));
     const sizeData = await scanS3(lookup);
 
     console.log('Writing to DynamoDB...');
-    await writeToDynamoDB(sizeData, firebaseHierarchy);
+    await writeToDynamoDB(sizeData);
 
     console.log('✓ Sync complete');
     console.log(`Processed ${Object.keys(sizeData).length} organizations`);
@@ -37,19 +37,28 @@ async function main() {
   }
 }
 
-function parseArgs() {
+function parseScope() {
   const args = process.argv.slice(2);
   const result = {};
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--org' && args[i + 1]) {
-      result.org = args[i + 1];
+      result.orgId = args[i + 1];
       i++;
     } else if (args[i] === '--dir' && args[i + 1]) {
-      result.dir = args[i + 1];
+      result.dirId = args[i + 1];
       i++;
     } else if (args[i] === '--product' && args[i + 1]) {
-      result.product = args[i + 1];
+      result.projectId = args[i + 1];
+      i++;
+    } else if (args[i] === '--matdir' && args[i + 1]) {
+      result.matDirId = args[i + 1];
+      i++;
+    } else if (args[i] === '--matgroup' && args[i + 1]) {
+      result.matGroupId = args[i + 1];
+      i++;
+    } else if (args[i] === '--material' && args[i + 1]) {
+      result.materialId = args[i + 1];
       i++;
     }
   }
@@ -192,8 +201,11 @@ function processObject(obj, lookup, data) {
   const key = obj.Key;
   const size = obj.Size;
 
-  // Initialize org if not exists
+  // Extract orgId from key
   const orgId = key.split('/')[0];
+
+  // If scope restricts to specific org, skip if not matching
+  if (scope.orgId && scope.orgId !== orgId) return;
 
   // Create org entry even if not in lookup (auto-discover from S3)
   if (!lookup.orgs[orgId]) {
@@ -217,10 +229,9 @@ function processObject(obj, lookup, data) {
   if (projectMatch) {
     const [, orgIdMatch, dirId, projectId] = projectMatch;
 
-    // Check scope
-    if (args.org && args.org !== orgIdMatch) return;
-    if (args.dir && args.dir !== dirId) return;
-    if (args.product && args.product !== projectId) return;
+    // Check scope - skip if not matching scope
+    if (scope.dirId && scope.dirId !== dirId) return;
+    if (scope.projectId && scope.projectId !== projectId) return;
 
     // Auto-discover directory if not in lookup
     const dirKey = `${orgIdMatch}/${dirId}`;
@@ -261,6 +272,11 @@ function processObject(obj, lookup, data) {
 
   if (materialMatch) {
     const [, orgIdMatch, matDirId, matGroupId, materialId] = materialMatch;
+
+    // Check scope - skip if not matching scope
+    if (scope.matDirId && scope.matDirId !== matDirId) return;
+    if (scope.matGroupId && scope.matGroupId !== matGroupId) return;
+    if (scope.materialId && scope.materialId !== materialId) return;
 
     // Initialize material directory
     if (!data.orgs[orgIdMatch].materialDirs[matDirId]) {
@@ -311,24 +327,77 @@ function processObject(obj, lookup, data) {
   }
 }
 
-async function writeToDynamoDB(data, firebaseHierarchy) {
+async function writeToDynamoDB(data) {
   let writeCount = 0;
 
   for (const orgId in data.orgs) {
-    const orgDoc = {
-      orgId: orgId,
-      name: data.orgs[orgId].name,
-      orgSize: data.orgs[orgId].orgSize,
-      lastSynced: new Date().toISOString(),
-      projectdirs: data.orgs[orgId].projectdirs,
-      materialDirs: data.orgs[orgId].materialDirs
-    };
-
     try {
-      await dynamodb.put({
-        TableName: DYNAMODB_TABLE,
-        Item: orgDoc
-      }).promise();
+      // If scope is restricted (syncing only a part), fetch existing org and merge
+      if (scope.orgId) {
+        const existingOrg = await dynamodb.get({
+          TableName: DYNAMODB_TABLE,
+          Key: { orgId }
+        }).promise();
+
+        const existing = existingOrg.Item || {};
+        const synced = data.orgs[orgId];
+
+        // Merge based on scope level
+        const merged = {
+          orgId,
+          name: synced.name || existing.name,
+          lastSynced: new Date().toISOString()
+        };
+
+        // Merge projectdirs
+        if (scope.dirId) {
+          merged.projectdirs = existing.projectdirs || {};
+          merged.projectdirs[scope.dirId] = synced.projectdirs[scope.dirId];
+        } else {
+          merged.projectdirs = synced.projectdirs;
+        }
+
+        // Merge materialDirs
+        if (scope.matDirId) {
+          merged.materialDirs = existing.materialDirs || {};
+          merged.materialDirs[scope.matDirId] = synced.materialDirs[scope.matDirId];
+        } else {
+          merged.materialDirs = synced.materialDirs;
+        }
+
+        // Recalculate total org size
+        merged.orgSize = 0;
+        if (merged.projectdirs) {
+          Object.values(merged.projectdirs).forEach(dir => {
+            merged.orgSize += dir.directorySize || 0;
+          });
+        }
+        if (merged.materialDirs) {
+          Object.values(merged.materialDirs).forEach(matDir => {
+            merged.orgSize += matDir.materialdirectorySize || 0;
+          });
+        }
+
+        await dynamodb.put({
+          TableName: DYNAMODB_TABLE,
+          Item: merged
+        }).promise();
+      } else {
+        // Full sync - replace entire org
+        const orgDoc = {
+          orgId: orgId,
+          name: data.orgs[orgId].name,
+          orgSize: data.orgs[orgId].orgSize,
+          lastSynced: new Date().toISOString(),
+          projectdirs: data.orgs[orgId].projectdirs,
+          materialDirs: data.orgs[orgId].materialDirs
+        };
+
+        await dynamodb.put({
+          TableName: DYNAMODB_TABLE,
+          Item: orgDoc
+        }).promise();
+      }
 
       writeCount++;
       if (writeCount % 10 === 0) {

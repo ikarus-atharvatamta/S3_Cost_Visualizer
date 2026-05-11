@@ -1,0 +1,43 @@
+{
+  "1nFb7OIZGQR2GsvZtVIB": {
+    "name": "Iron Dome",
+    "orgSize": 34,
+    "lastSynced": "2023-10-01T10:00:00Z",
+    
+    "dirs": {
+      "Gnwf4AQ3fRnyg5iUJjEf": {
+        "name": "Glamping Domes",
+        "directorySize": 34,
+        "lastSynced": "2023-10-01T10:00:00Z",
+        "projs": {
+          "281fd787-b4bf-4b20-a5f6-77040db8fc70": {
+            "name": "6m/20'",
+            "projectSize": 34,
+            "lastSynced": "2023-10-01T10:00:00Z"
+          }
+        }
+      }
+    },
+    "material_dirs": {
+      "STZy8DGpQ4QekCceFFUu": {
+        "name": "Iron Domes",
+        "materialDirectorySize": 12,
+        "lastSynced": "2023-10-01T10:00:00Z",
+        "material_groups": {
+          "4SxIjmYLeWxxmumLWLwG": {
+            "name": "Interior Aluminum Color Options",
+            "materialGroupSize": 12,
+            "lastSynced": "2023-10-01T10:00:00Z",
+            "materials": {
+              "qgFs7w31XWoUGCCbaka9": {
+                "name": "HD 9930",
+                "materialSize": 12,
+                "lastSynced": "2023-10-01T10:00:00Z"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

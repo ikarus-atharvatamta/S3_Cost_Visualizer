@@ -6,36 +6,35 @@ import SyncButton from './SyncButton';
 import Loading from './Loading';
 import './InnerPage.css';
 
-const MaterialPage = ({ apiBaseUrl, org, matDir, group, demoMode = false }) => {
-  const [materials, setMaterials] = useState([]);
+const MaterialGroupPage = ({ apiBaseUrl, org, matDir, onGroupClick, demoMode = false }) => {
+  const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(!demoMode);
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (!demoMode) {
-      fetchMaterials();
+      fetchGroups();
     }
-  }, [org, matDir, group, demoMode]);
+  }, [org, matDir, demoMode]);
 
-  const fetchMaterials = async () => {
+  const fetchGroups = async () => {
     setLoading(true);
     setError(null);
 
     try {
       const orgId = org.id || org.organizationId;
       const matDirId = matDir.id;
-      const groupId = group.id;
-      console.log(`Fetching materials for orgId: ${orgId}, matDirId: ${matDirId}, groupId: ${groupId}`);
-      console.log(`API URL: ${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups/${groupId}/materials`);
-      const response = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups/${groupId}/materials`);
-      console.log('Materials response:', response.data);
-      setMaterials(response.data);
+      console.log(`Fetching material groups for orgId: ${orgId}, matDirId: ${matDirId}`);
+      console.log(`API URL: ${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups`);
+      const response = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups`);
+      console.log('Material groups response:', response.data);
+      setGroups(response.data);
     } catch (err) {
-      console.error('Error fetching materials:', err);
+      console.error('Error fetching material groups:', err);
       console.error('Error response:', err.response?.data);
       console.error('Error status:', err.response?.status);
-      setError('Failed to fetch materials');
+      setError('Failed to fetch material groups');
     } finally {
       setLoading(false);
     }
@@ -54,22 +53,20 @@ const MaterialPage = ({ apiBaseUrl, org, matDir, group, demoMode = false }) => {
   }
 
   const handleItemSynced = (itemId, lastSynced) => {
-    setMaterials(prev => prev.map(material => material.id === itemId ? { ...material, lastSynced } : material));
+    setGroups(prev => prev.map(group => group.id === itemId ? { ...group, lastSynced } : group));
 
-    // Fetch updated material details to get new size data
+    // Fetch updated material group details to get new size data
     const orgId = org.id || org.organizationId;
     const matDirId = matDir.id;
-    const groupId = group.id;
-    axios.get(`${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups/${groupId}/materials`)
+    axios.get(`${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDirId}/groups`)
       .then(res => {
-        setMaterials(res.data);
+        setGroups(res.data);
       })
-      .catch(err => console.error('Failed to fetch updated materials:', err));
+      .catch(err => console.error('Failed to fetch updated material groups:', err));
   };
 
   const orgId = org.id || org.organizationId;
   const matDirId = matDir.id;
-  const groupId = group.id;
 
   const formatBytes = (bytes) => {
     if (bytes === 0) return '0 B';
@@ -90,43 +87,43 @@ const MaterialPage = ({ apiBaseUrl, org, matDir, group, demoMode = false }) => {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
-      hour12: false
+      hour12: true
     });
   };
 
-  const createMaterialDetails = () => {
+  const createGroupDetails = () => {
     return Object.fromEntries(
-      materials.map(m => [m.id, {
-        orgSize: m.materialSize || 0,
-        projectdirs: { default: { directorySize: m.materialSize || 0 } },
+      groups.map(g => [g.id, {
+        orgSize: g.groupSize || 0,
+        projectdirs: { default: { directorySize: g.groupSize || 0 } },
         materialDirs: {},
-        lastSynced: m.lastSynced
+        lastSynced: g.lastSynced
       }])
     );
   };
 
-  const materialDetails = createMaterialDetails();
+  const groupDetails = createGroupDetails();
 
-  const filteredMaterials = materials.filter(material =>
-    material.name.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredGroups = groups.filter(group =>
+    group.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
     <div className="inner-page">
       <div className="page-header-with-toggle">
-        <h1 className="page-title">Materials in {group.name}</h1>
+        <h1 className="page-title">Material Groups in {matDir.name}</h1>
       </div>
 
-      {filteredMaterials.length > 0 && (
+      {filteredGroups.length > 0 && (
         <div className="charts-grid">
-          <StorageBarChart data={filteredMaterials} details={materialDetails} />
-          <CostBarChart data={filteredMaterials} details={materialDetails} />
+          <StorageBarChart data={filteredGroups} details={groupDetails} />
+          <CostBarChart data={filteredGroups} details={groupDetails} />
         </div>
       )}
 
       <div className="data-card full-height">
         <div className="card-header">
-          <h2 className="card-title">Materials</h2>
+          <h2 className="card-title">Material Groups</h2>
           <input
             type="text"
             className="search-input"
@@ -141,25 +138,31 @@ const MaterialPage = ({ apiBaseUrl, org, matDir, group, demoMode = false }) => {
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Material Size</th>
+                <th>Materials</th>
+                <th>Group Size</th>
                 <th>Last Synced</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filteredMaterials.map((material) => (
-                <tr key={material.id}>
-                  <td className="table-name">{material.name}</td>
-                  <td>{formatBytes(material.materialSize || 0)}</td>
+              {filteredGroups.map((group) => (
+                <tr
+                  key={group.id}
+                  onClick={() => onGroupClick(group)}
+                  className="clickable"
+                >
+                  <td className="table-name link">{group.name}</td>
+                  <td>{group.materialCount || 0}</td>
+                  <td>{formatBytes(group.groupSize || 0)}</td>
                   <td className="table-date">
-                    {formatDateTimeIST(material.lastSynced)}
+                    {formatDateTimeIST(group.lastSynced)}
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <SyncButton
                       apiBaseUrl={apiBaseUrl}
-                      syncEndpoint={`/api/sync/material/${orgId}/${matDirId}/${groupId}/${material.id}`}
-                      syncData={{ materialName: material.name }}
-                      itemId={material.id}
+                      syncEndpoint={`/api/sync/matgroup/${orgId}/${matDirId}/${group.id}`}
+                      syncData={{ groupName: group.name }}
+                      itemId={group.id}
                       onItemSynced={handleItemSynced}
                     />
                   </td>
@@ -173,4 +176,4 @@ const MaterialPage = ({ apiBaseUrl, org, matDir, group, demoMode = false }) => {
   );
 };
 
-export default MaterialPage;
+export default MaterialGroupPage;

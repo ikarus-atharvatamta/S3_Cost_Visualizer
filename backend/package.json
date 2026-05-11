@@ -1,0 +1,36 @@
+{
+  "name": "ikarus-storage-dashboard-backend",
+  "version": "1.0.0",
+  "description": "Backend API and sync for AWS S3 storage cost dashboard",
+  "main": "query_api.js",
+  "scripts": {
+    "dev": "node query_api.js",
+    "start": "node query_api.js",
+    "api": "node query_api.js",
+    "sync": "node sync_sizes.js",
+    "sync:org": "node sync_sizes.js --org",
+    "sync:dir": "node sync_sizes.js --org --dir",
+    "sync:product": "node sync_sizes.js --org --dir --product",
+    "seed": "node seed_mock_data.js",
+    "test:dirs": "node test-dirs.js",
+    "test:all": "node test-all-items.js"
+  },
+  "keywords": [
+    "aws",
+    "s3",
+    "storage",
+    "dynamodb",
+    "api"
+  ],
+  "author": "Ikarus 3D",
+  "license": "MIT",
+  "dependencies": {
+    "aws-sdk": "^2.1477.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
