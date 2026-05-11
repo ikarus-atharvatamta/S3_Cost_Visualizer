@@ -14,6 +14,8 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
   const [error, setError] = useState(null);
   const [hoveredOrgId, setHoveredOrgId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortOrder, setSortOrder] = useState('desc');
+  const [sizeFilter, setSizeFilter] = useState(null);
 
   useEffect(() => {
     if (!demoMode) {
@@ -129,9 +131,28 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
     }, 0);
   };
 
-  const filteredOrgs = orgs.filter(org =>
-    org.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const getSizeThreshold = () => {
+    if (sizeFilter === 'greater_than_1gb') return 1024 * 1024 * 1024;
+    if (sizeFilter === 'greater_than_500mb') return 500 * 1024 * 1024;
+    if (sizeFilter === 'greater_than_250mb') return 250 * 1024 * 1024;
+    return 0;
+  };
+
+  const filteredOrgs = orgs
+    .filter(org =>
+      org.name.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+    .filter(org => {
+      const threshold = getSizeThreshold();
+      const orgSize = orgDetails[org.id]?.orgSize || 0;
+      return orgSize >= threshold;
+    })
+    .sort((a, b) => {
+      const sizeA = orgDetails[a.id]?.orgSize || 0;
+      const sizeB = orgDetails[b.id]?.orgSize || 0;
+      const comparison = sizeA - sizeB;
+      return sortOrder === 'asc' ? comparison : -comparison;
+    });
 
   return (
     <div className="landing-page">
@@ -151,9 +172,39 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
         </div>
       </div>
 
+      <div className="filter-section">
+        <div className="filter-label">Filter by Size:</div>
+        <div className="filter-buttons">
+          <button
+            className={`filter-button ${sizeFilter === null ? 'active' : ''}`}
+            onClick={() => setSizeFilter(null)}
+          >
+            All
+          </button>
+          <button
+            className={`filter-button ${sizeFilter === 'greater_than_1gb' ? 'active' : ''}`}
+            onClick={() => setSizeFilter('greater_than_1gb')}
+          >
+            &gt; 1 GB
+          </button>
+          <button
+            className={`filter-button ${sizeFilter === 'greater_than_500mb' ? 'active' : ''}`}
+            onClick={() => setSizeFilter('greater_than_500mb')}
+          >
+            &gt; 500 MB
+          </button>
+          <button
+            className={`filter-button ${sizeFilter === 'greater_than_250mb' ? 'active' : ''}`}
+            onClick={() => setSizeFilter('greater_than_250mb')}
+          >
+            &gt; 250 MB
+          </button>
+        </div>
+      </div>
+
       <div className="charts-grid">
-        <StorageBarChart data={filteredOrgs} details={orgDetails} hoveredOrgId={hoveredOrgId} />
-        <CostBarChart data={filteredOrgs} details={orgDetails} hoveredOrgId={hoveredOrgId} />
+        <StorageBarChart data={filteredOrgs} details={orgDetails} hoveredOrgId={hoveredOrgId} sortOrder={sortOrder} onSortChange={setSortOrder} />
+        <CostBarChart data={filteredOrgs} details={orgDetails} hoveredOrgId={hoveredOrgId} sortOrder={sortOrder} onSortChange={setSortOrder} />
       </div>
 
       <div className="data-card full-height">
@@ -167,6 +218,13 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+            <button
+              className="sort-button"
+              onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+              title={`Sort ${sortOrder === 'asc' ? 'descending' : 'ascending'}`}
+            >
+               {sortOrder === 'asc' ? 'Sort ↑' : 'Sort ↓'}
+            </button>
           </div>
         </div>
 

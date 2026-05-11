@@ -30,7 +30,7 @@ const hoverLabelGlowPlugin = {
     const ctx = chart.ctx;
     const scale = chart.scales.x;
     const items = scale._labelItems;
-    if (!items?.[idx]) return;
+    if (!items?.[idx]?.translation) return;
     const { translation: [lx, ly], rotation } = items[idx];
     const raw = items[idx].label;
     const label = Array.isArray(raw) ? raw[0] : raw;
@@ -53,8 +53,7 @@ const hoverLabelGlowPlugin = {
 ChartJS.unregister(hoverLabelGlowPlugin);
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, hoverLabelGlowPlugin);
 
-const StorageBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
-  const [sortOrder, setSortOrder] = useState('desc');
+const StorageBarChart = ({ data, details = {}, hoveredOrgId = null, sortOrder = 'desc', onSortChange }) => {
   const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1440);
   const glowPhaseRef = useRef(0);
   const animFrameRef = useRef(null);
@@ -95,12 +94,12 @@ const StorageBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     return () => cancelAnimationFrame(animFrameRef.current);
   }, [hoveredOrgId]);
 
-  // Ensure chart updates when data/details change (even during hover)
+  // Ensure chart updates when data/details/sortOrder/hover change
   useEffect(() => {
     if (chartRef.current) {
       chartRef.current.update('none');
     }
-  }, [data, details]);
+  }, [data, details, sortOrder, hoveredOrgId]);
 
   useLayoutEffect(() => {
     if (chartRef.current) chartRef.current._sortedData = sortedData; // eslint-disable-line
@@ -139,10 +138,17 @@ const StorageBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     return { x: idx, y: toGB(materialBytes), lastSynced: getLastSyncedDate(item.id) };
   });
 
+  const hexToRgba = (hex, alpha) => {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
+
   const getBarBg = (orgIndex, baseColor) => {
     const orgId = sortedData[orgIndex]?.id;
-    if (hoveredOrgId && orgId !== hoveredOrgId) return baseColor + '28';
-    return baseColor;
+    if (hoveredOrgId && orgId !== hoveredOrgId) return hexToRgba(baseColor, 0.15);
+    return hexToRgba(baseColor, 1);
   };
 
   const chartData = {
@@ -218,7 +224,7 @@ const StorageBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     <div className="chart-card">
       <div className="chart-header">
         <h2 className="chart-title">Storage Usage</h2>
-        <button onClick={() => setSortOrder(s => s === 'desc' ? 'asc' : 'desc')} className="chart-sort-button">
+        <button onClick={() => onSortChange?.(sortOrder === 'desc' ? 'asc' : 'desc')} className="chart-sort-button">
           Sort {sortOrder === 'desc' ? '↓' : '↑'}
         </button>
       </div>

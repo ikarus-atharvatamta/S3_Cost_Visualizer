@@ -31,7 +31,7 @@ const hoverLabelGlowPlugin = {
     const ctx = chart.ctx;
     const scale = chart.scales.x;
     const items = scale._labelItems;
-    if (!items?.[idx]) return;
+    if (!items?.[idx]?.translation) return;
 
     const { translation: [x, y], rotation } = items[idx];
     const raw = items[idx].label;
@@ -56,8 +56,7 @@ const hoverLabelGlowPlugin = {
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, hoverLabelGlowPlugin);
 
-const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
-  const [sortOrder, setSortOrder] = useState('desc');
+const CostBarChart = ({ data, details = {}, hoveredOrgId = null, sortOrder = 'desc', onSortChange }) => {
   const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1440);
   const glowPhaseRef = useRef(0);
   const animFrameRef = useRef(null);
@@ -99,12 +98,12 @@ const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     return () => cancelAnimationFrame(animFrameRef.current);
   }, [hoveredOrgId]);
 
-  // Ensure chart updates when data/details change (even during hover)
+  // Ensure chart updates when data/details/sortOrder/hover change
   useEffect(() => {
     if (chartRef.current) {
       chartRef.current.update('none');
     }
-  }, [data, details]);
+  }, [data, details, sortOrder, hoveredOrgId]);
 
   // Keep _sortedData current after every render so the plugin index lookup is always fresh
   useLayoutEffect(() => {
@@ -156,10 +155,17 @@ const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     x: idx, y: parseFloat(calculateCosts(item.id).dynamodb.toFixed(2)), lastSynced: getLastSyncedDate(item.id)
   }));
 
+  const hexToRgba = (hex, alpha) => {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
+
   const getBarBg = (orgIndex, baseColor) => {
     const orgId = sortedData[orgIndex]?.id;
-    if (hoveredOrgId && orgId !== hoveredOrgId) return baseColor + '28';
-    return baseColor;
+    if (hoveredOrgId && orgId !== hoveredOrgId) return hexToRgba(baseColor, 0.15);
+    return hexToRgba(baseColor, 1);
   };
 
   const chartData = {
@@ -238,7 +244,7 @@ const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
       y: {
         stacked: true,
         title: { display: true, text: 'Monthly Cost (USD)', font: { size: 13, weight: 'bold' } },
-        ticks: { font: { size: 11 }, callback: (v) => v.toFixed(0) },
+        ticks: { font: { size: 11 }, callback: (v) => v < 1 ? v.toFixed(3) : v.toFixed(2) },
         grid: { color: 'rgba(0,0,0,0.05)' }
       }
     }
@@ -248,7 +254,7 @@ const CostBarChart = ({ data, details = {}, hoveredOrgId = null }) => {
     <div className="chart-card">
       <div className="chart-header">
         <h2 className="chart-title">Monthly Costs</h2>
-        <button onClick={() => setSortOrder(s => s === 'desc' ? 'asc' : 'desc')} className="chart-sort-button">
+        <button onClick={() => onSortChange?.(sortOrder === 'desc' ? 'asc' : 'desc')} className="chart-sort-button">
           Sort {sortOrder === 'desc' ? '↓' : '↑'}
         </button>
       </div>
