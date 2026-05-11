@@ -133,13 +133,15 @@ const LandingPage = ({ apiBaseUrl, onOrgClick, demoMode = false }) => {
       <div className="data-card full-height">
         <div className="card-header">
           <h2 className="card-title">Organizations</h2>
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Search organizations..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+          <div className="search-wrapper">
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Search organizations..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
         </div>
 
         <div className="table-container">

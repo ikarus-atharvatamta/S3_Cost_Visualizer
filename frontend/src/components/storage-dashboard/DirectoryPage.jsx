@@ -12,73 +12,90 @@ const DirectoryPage = ({ apiBaseUrl, org, onDirClick, onMatDirClick, demoMode = 
   const [dirDetails, setDirDetails] = useState({});
   const [matDirDetails, setMatDirDetails] = useState({});
   const [loading, setLoading] = useState(!demoMode);
+  const [loadingCountIds, setLoadingCountIds] = useState(new Set());
+  const [counts, setCounts] = useState({});
   const [error, setError] = useState(null);
   const [viewMode, setViewMode] = useState('directories');
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    if (!demoMode) {
-      fetchDirs();
-    }
+    if (!demoMode) fetchDirs();
   }, [org, demoMode]);
+
+  const addLoadingCounts = (ids) =>
+    setLoadingCountIds(prev => new Set([...prev, ...ids]));
+
+  const removeLoadingCount = (id) =>
+    setLoadingCountIds(prev => { const n = new Set(prev); n.delete(id); return n; });
+
+  const fetchDirCounts = (orgId, dirsList) => {
+    addLoadingCounts(dirsList.map(d => d.id));
+    dirsList.forEach(async (dir) => {
+      try {
+        const res = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}/dirs/${dir.id}/products`);
+        setCounts(prev => ({ ...prev, [dir.id]: res.data.length }));
+      } catch {
+        setCounts(prev => ({ ...prev, [dir.id]: 0 }));
+      } finally {
+        removeLoadingCount(dir.id);
+      }
+    });
+  };
+
+  const fetchMatDirCounts = (orgId, matDirsList) => {
+    addLoadingCounts(matDirsList.map(d => d.id));
+    matDirsList.forEach(async (matDir) => {
+      try {
+        const res = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}/matdirs/${matDir.id}/groups`);
+        setCounts(prev => ({ ...prev, [matDir.id]: res.data.length }));
+      } catch {
+        setCounts(prev => ({ ...prev, [matDir.id]: 0 }));
+      } finally {
+        removeLoadingCount(matDir.id);
+      }
+    });
+  };
 
   const fetchDirs = async () => {
     setLoading(true);
     setError(null);
+    setCounts({});
 
     try {
       const orgId = org.id || org.organizationId;
+      const { data: orgDetail } = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}`);
 
-      // Fetch full org data to get both projectdirs and materialDirs
-      const detailResponse = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}`);
-      const orgDetail = detailResponse.data;
-
-      // Build projectdirs list and details map
       const dirsList = [];
-      const dirDetails = {};
-      if (orgDetail.projectdirs) {
-        Object.entries(orgDetail.projectdirs).forEach(([dirId, dir]) => {
-          dirsList.push({
-            id: dirId,
-            name: dir.name || dirId,
-            directorySize: dir.directorySize || 0,
-            projectCount: dir.projects ? Object.keys(dir.projects).length : 0,
-            lastSynced: dir.lastSynced
-          });
-          dirDetails[dirId] = dir;
-        });
-      }
-      setDirs(dirsList);
-      setDirDetails(dirDetails);
+      const dirDetailsMap = {};
+      Object.entries(orgDetail.projectdirs || {}).forEach(([dirId, dir]) => {
+        dirsList.push({ id: dirId, name: dir.name || dirId, directorySize: dir.directorySize || 0, lastSynced: dir.lastSynced });
+        dirDetailsMap[dirId] = dir;
+      });
 
-      // Build material directories list and details map
       const matDirsList = [];
-      const matDirDetails = {};
-      if (orgDetail.materialDirs) {
-        Object.entries(orgDetail.materialDirs).forEach(([matDirId, matDir]) => {
-          matDirsList.push({
-            id: matDirId,
-            name: matDir.name || matDirId,
-            directorySize: matDir.materialdirectorySize || 0,
-            materialCount: matDir.materialgroups ? Object.keys(matDir.materialgroups).length : 0,
-            lastSynced: matDir.lastSynced
-          });
-          matDirDetails[matDirId] = matDir;
-        });
-      }
+      const matDirDetailsMap = {};
+      Object.entries(orgDetail.materialDirs || {}).forEach(([matDirId, matDir]) => {
+        matDirsList.push({ id: matDirId, name: matDir.name || matDirId, directorySize: matDir.materialdirectorySize || 0, lastSynced: matDir.lastSynced });
+        matDirDetailsMap[matDirId] = matDir;
+      });
+
+      setDirs(dirsList);
+      setDirDetails(dirDetailsMap);
       setMatDirs(matDirsList);
-      setMatDirDetails(matDirDetails);
+      setMatDirDetails(matDirDetailsMap);
+      setLoading(false);
+
+      // Lazy-load counts after table is visible
+      fetchDirCounts(orgId, dirsList);
+      fetchMatDirCounts(orgId, matDirsList);
     } catch (err) {
       setError('Failed to fetch directories');
-      console.error(err);
-    } finally {
       setLoading(false);
+      console.error(err);
     }
   };
 
-  if (loading && !demoMode) {
-    return <Loading />;
-  }
+  if (loading && !demoMode) return <Loading />;
 
   if (error && !demoMode) {
     return (
@@ -89,85 +106,60 @@ const DirectoryPage = ({ apiBaseUrl, org, onDirClick, onMatDirClick, demoMode = 
   }
 
   const handleItemSynced = (itemId, lastSynced) => {
-    if (viewMode === 'directories') {
-      setDirs(prev => prev.map(dir => dir.id === itemId ? { ...dir, lastSynced } : dir));
-      setDirDetails(prev => ({
-        ...prev,
-        [itemId]: {
-          ...prev[itemId],
-          lastSynced
-        }
-      }));
+    const orgId = org.id || org.organizationId;
+    const isDir = viewMode === 'directories';
+
+    if (isDir) {
+      setDirs(prev => prev.map(d => d.id === itemId ? { ...d, lastSynced } : d));
     } else {
-      setMatDirs(prev => prev.map(dir => dir.id === itemId ? { ...dir, lastSynced } : dir));
-      setMatDirDetails(prev => ({
-        ...prev,
-        [itemId]: {
-          ...prev[itemId],
-          lastSynced
-        }
-      }));
+      setMatDirs(prev => prev.map(d => d.id === itemId ? { ...d, lastSynced } : d));
     }
 
-    // Fetch updated org details to get new size data
-    const orgId = org.id || org.organizationId;
+    // Re-fetch sizes
     axios.get(`${apiBaseUrl}/api/orgs/${orgId}`)
       .then(res => {
         const orgDetail = res.data;
-        if (orgDetail.projectdirs) {
-          const dirsList = [];
-          const dirDetails = {};
-          Object.entries(orgDetail.projectdirs).forEach(([dirId, dir]) => {
-            dirsList.push({
-              id: dirId,
-              name: dir.name || dirId,
-              directorySize: dir.directorySize || 0,
-              projectCount: dir.projects ? Object.keys(dir.projects).length : 0,
-              lastSynced: dir.lastSynced
-            });
-            dirDetails[dirId] = dir;
-          });
-          setDirs(dirsList);
-          setDirDetails(dirDetails);
-        }
-        if (orgDetail.materialDirs) {
-          const matDirsList = [];
-          const matDirDetails = {};
-          Object.entries(orgDetail.materialDirs).forEach(([matDirId, matDir]) => {
-            matDirsList.push({
-              id: matDirId,
-              name: matDir.name || matDirId,
-              directorySize: matDir.materialdirectorySize || 0,
-              materialCount: matDir.materialgroups ? Object.keys(matDir.materialgroups).length : 0,
-              lastSynced: matDir.lastSynced
-            });
-            matDirDetails[matDirId] = matDir;
-          });
-          setMatDirs(matDirsList);
-          setMatDirDetails(matDirDetails);
+        const dirsList = [];
+        const dirDetailsMap = {};
+        Object.entries(orgDetail.projectdirs || {}).forEach(([dirId, dir]) => {
+          dirsList.push({ id: dirId, name: dir.name || dirId, directorySize: dir.directorySize || 0, lastSynced: dir.lastSynced });
+          dirDetailsMap[dirId] = dir;
+        });
+        const matDirsList = [];
+        const matDirDetailsMap = {};
+        Object.entries(orgDetail.materialDirs || {}).forEach(([matDirId, matDir]) => {
+          matDirsList.push({ id: matDirId, name: matDir.name || matDirId, directorySize: matDir.materialdirectorySize || 0, lastSynced: matDir.lastSynced });
+          matDirDetailsMap[matDirId] = matDir;
+        });
+        setDirs(dirsList);
+        setDirDetails(dirDetailsMap);
+        setMatDirs(matDirsList);
+        setMatDirDetails(matDirDetailsMap);
+
+        // Re-fetch count for the synced item
+        removeLoadingCount(itemId);
+        if (isDir) {
+          fetchDirCounts(orgId, [{ id: itemId }]);
+        } else {
+          fetchMatDirCounts(orgId, [{ id: itemId }]);
         }
       })
       .catch(err => console.error('Failed to fetch updated directory details:', err));
   };
 
   const orgId = org.id || org.organizationId;
+  const isDirectoryView = viewMode === 'directories';
+  const displayDirs = isDirectoryView ? dirs : matDirs;
+  const displayDetails = isDirectoryView ? dirDetails : matDirDetails;
+  const countLabel = isDirectoryView ? 'Projects' : 'Material Groups';
 
-  // Determine which data to display based on viewMode
-  const displayDirs = viewMode === 'directories' ? dirs : matDirs;
-  const displayDetails = viewMode === 'directories' ? dirDetails : matDirDetails;
-
-  // Filter based on search query
   const filteredDirs = displayDirs.filter(dir =>
     dir.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Create chart-compatible format
-  const chartData = displayDirs;
-
   const chartDetails = {};
   displayDirs.forEach(dir => {
     const dirDetail = displayDetails[dir.id];
-    console.log(`${viewMode}: ${dir.name}, Size: ${dir.directorySize}, Detail:`, dirDetail);
     chartDetails[dir.id] = {
       orgSize: dir.directorySize || 0,
       projectdirs: dirDetail?.projects ? { default: { directorySize: dir.directorySize, projects: dirDetail.projects } } : {},
@@ -175,7 +167,6 @@ const DirectoryPage = ({ apiBaseUrl, org, onDirClick, onMatDirClick, demoMode = 
       lastSynced: dir.lastSynced
     };
   });
-  console.log('Chart Details:', chartDetails);
 
   const formatBytes = (bytes) => {
     if (bytes === 0) return '0 B';
@@ -187,38 +178,21 @@ const DirectoryPage = ({ apiBaseUrl, org, onDirClick, onMatDirClick, demoMode = 
 
   const formatDateTimeIST = (isoString) => {
     if (!isoString) return 'Never';
-    const date = new Date(isoString);
-    return date.toLocaleString('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true
+    return new Date(isoString).toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
     });
   };
-
-  const isDirectoryView = viewMode === 'directories';
-  const countLabel = isDirectoryView ? 'Projects' : 'Material Groups';
-  const dirCountField = isDirectoryView ? 'projectCount' : 'materialCount';
 
   return (
     <div className="inner-page">
       <div className="page-header-with-toggle">
         <h1 className="page-title">Directories in {org.name}</h1>
         <div className="view-toggle">
-          <button
-            onClick={() => setViewMode('directories')}
-            className={`toggle-button ${viewMode === 'directories' ? 'active' : ''}`}
-          >
+          <button onClick={() => setViewMode('directories')} className={`toggle-button ${viewMode === 'directories' ? 'active' : ''}`}>
             Directories
           </button>
-          <button
-            onClick={() => setViewMode('materials')}
-            className={`toggle-button ${viewMode === 'materials' ? 'active' : ''}`}
-          >
+          <button onClick={() => setViewMode('materials')} className={`toggle-button ${viewMode === 'materials' ? 'active' : ''}`}>
             Material Directories
           </button>
         </div>
@@ -233,16 +207,16 @@ const DirectoryPage = ({ apiBaseUrl, org, onDirClick, onMatDirClick, demoMode = 
 
       <div className="data-card full-height">
         <div className="card-header">
-          <h2 className="card-title">
-            {isDirectoryView ? 'Directories' : 'Material Directories'}
-          </h2>
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+          <h2 className="card-title">{isDirectoryView ? 'Directories' : 'Material Directories'}</h2>
+          <div className="search-wrapper">
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Search..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
         </div>
 
         <div className="table-container">
@@ -257,37 +231,30 @@ const DirectoryPage = ({ apiBaseUrl, org, onDirClick, onMatDirClick, demoMode = 
               </tr>
             </thead>
             <tbody>
-              {filteredDirs.map((dir) => (
-                <tr
-                  key={dir.id}
-                  onClick={() => {
-                    if (isDirectoryView && onDirClick) {
-                      onDirClick(dir);
-                    } else if (!isDirectoryView && onMatDirClick) {
-                      onMatDirClick(dir);
-                    }
-                  }}
-                  className={`${(isDirectoryView && onDirClick) || (!isDirectoryView && onMatDirClick) ? 'clickable' : ''}`}
-                >
-                  <td className={`table-name ${isDirectoryView ? 'link' : ''}`}>
-                    {dir.name}
-                  </td>
-                  <td>{dir[dirCountField] || 0}</td>
-                  <td>{formatBytes(dir.directorySize || 0)}</td>
-                  <td className="table-date">
-                    {formatDateTimeIST(dir.lastSynced)}
-                  </td>
-                  <td onClick={(e) => e.stopPropagation()}>
-                    <SyncButton
-                      apiBaseUrl={apiBaseUrl}
-                      syncEndpoint={`/api/sync/${isDirectoryView ? 'dir' : 'matdir'}/${orgId}/${dir.id}`}
-                      syncData={{ dirName: dir.name }}
-                      itemId={dir.id}
-                      onItemSynced={handleItemSynced}
-                    />
-                  </td>
-                </tr>
-              ))}
+              {filteredDirs.map((dir) => {
+                const isLoadingCount = loadingCountIds.has(dir.id);
+                return (
+                  <tr
+                    key={dir.id}
+                    onClick={() => isDirectoryView ? onDirClick?.(dir) : onMatDirClick?.(dir)}
+                    className={isDirectoryView ? 'clickable' : (onMatDirClick ? 'clickable' : '')}
+                  >
+                    <td className="table-name link">{dir.name}</td>
+                    <td>{isLoadingCount ? <span className="cell-spinner" /> : (counts[dir.id] ?? 0)}</td>
+                    <td>{formatBytes(dir.directorySize || 0)}</td>
+                    <td className="table-date">{formatDateTimeIST(dir.lastSynced)}</td>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <SyncButton
+                        apiBaseUrl={apiBaseUrl}
+                        syncEndpoint={`/api/sync/${isDirectoryView ? 'dir' : 'matdir'}/${orgId}/${dir.id}`}
+                        syncData={{ dirName: dir.name }}
+                        itemId={dir.id}
+                        onItemSynced={handleItemSynced}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

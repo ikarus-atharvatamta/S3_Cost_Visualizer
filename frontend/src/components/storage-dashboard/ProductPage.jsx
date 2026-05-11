@@ -3,7 +3,6 @@ import axios from 'axios';
 import StorageBarChart from './StorageBarChart';
 import CostBarChart from './CostBarChart';
 import SyncButton from './SyncButton';
-import Loading from './Loading';
 import './InnerPage.css';
 
 const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
@@ -13,19 +12,15 @@ const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    if (!demoMode) {
-      fetchProducts();
-    }
+    if (!demoMode) fetchProducts();
   }, [org, dir, demoMode]);
 
   const fetchProducts = async () => {
     setLoading(true);
     setError(null);
-
     try {
       const orgId = org.id || org.organizationId;
-      const dirId = dir.id;
-      const response = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}/dirs/${dirId}/products`);
+      const response = await axios.get(`${apiBaseUrl}/api/orgs/${orgId}/dirs/${dir.id}/products`);
       setProducts(response.data);
     } catch (err) {
       setError('Failed to fetch products');
@@ -34,10 +29,6 @@ const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
       setLoading(false);
     }
   };
-
-  if (loading && !demoMode) {
-    return <Loading />;
-  }
 
   if (error && !demoMode) {
     return (
@@ -48,36 +39,26 @@ const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
   }
 
   const handleItemSynced = (itemId, lastSynced) => {
-    setProducts(prev => prev.map(product => product.id === itemId ? { ...product, lastSynced } : product));
-
-    // Fetch updated product details to get new size data
+    setProducts(prev => prev.map(p => p.id === itemId ? { ...p, lastSynced } : p));
     const orgId = org.id || org.organizationId;
-    const dirId = dir.id;
-    axios.get(`${apiBaseUrl}/api/orgs/${orgId}/dirs/${dirId}/products`)
-      .then(res => {
-        setProducts(res.data);
-      })
+    axios.get(`${apiBaseUrl}/api/orgs/${orgId}/dirs/${dir.id}/products`)
+      .then(res => setProducts(res.data))
       .catch(err => console.error('Failed to fetch updated products:', err));
   };
 
   const orgId = org.id || org.organizationId;
-  const dirId = dir.id;
 
-  const createProductDetails = () => {
-    return Object.fromEntries(
-      products.map(p => [p.id, {
-        orgSize: p.projectSize || 0,
-        projectdirs: { default: { directorySize: p.projectSize || 0 } },
-        materialDirs: {},
-        lastSynced: p.lastSynced
-      }])
-    );
-  };
+  const productDetails = Object.fromEntries(
+    products.map(p => [p.id, {
+      orgSize: p.projectSize || 0,
+      projectdirs: { default: { directorySize: p.projectSize || 0 } },
+      materialDirs: {},
+      lastSynced: p.lastSynced
+    }])
+  );
 
-  const productDetails = createProductDetails();
-
-  const filteredProducts = products.filter(product =>
-    product.name.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredProducts = products.filter(p =>
+    p.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const formatBytes = (bytes) => {
@@ -90,16 +71,9 @@ const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
 
   const formatDateTimeIST = (isoString) => {
     if (!isoString) return 'Never';
-    const date = new Date(isoString);
-    return date.toLocaleString('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true
+    return new Date(isoString).toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
     });
   };
 
@@ -119,13 +93,15 @@ const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
       <div className="data-card full-height">
         <div className="card-header">
           <h2 className="card-title">Products</h2>
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+          <div className="search-wrapper">
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Search..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
         </div>
 
         <div className="table-container">
@@ -139,17 +115,21 @@ const ProductPage = ({ apiBaseUrl, org, dir, demoMode = false }) => {
               </tr>
             </thead>
             <tbody>
-              {filteredProducts.map((product) => (
+              {loading ? (
+                <tr>
+                  <td colSpan={4} style={{ textAlign: 'center', padding: '40px' }}>
+                    <span className="cell-spinner" style={{ width: 18, height: 18, borderWidth: 2 }} />
+                  </td>
+                </tr>
+              ) : filteredProducts.map((product) => (
                 <tr key={product.id}>
                   <td className="table-name">{product.name}</td>
                   <td>{formatBytes(product.projectSize || 0)}</td>
-                  <td className="table-date">
-                    {formatDateTimeIST(product.lastSynced)}
-                  </td>
+                  <td className="table-date">{formatDateTimeIST(product.lastSynced)}</td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <SyncButton
                       apiBaseUrl={apiBaseUrl}
-                      syncEndpoint={`/api/sync/product/${orgId}/${dirId}/${product.id}`}
+                      syncEndpoint={`/api/sync/product/${orgId}/${dir.id}/${product.id}`}
                       syncData={{ productName: product.name }}
                       itemId={product.id}
                       onItemSynced={handleItemSynced}

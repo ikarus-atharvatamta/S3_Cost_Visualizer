@@ -296,7 +296,12 @@ async function updateEntitySize(table, organizationId, entityPath, size) {
   }
 }
 
-const WRITE_BATCH_SIZE = 25;
+function getBatchSize(total) {
+  if (total <= 100)  return total;
+  if (total <= 1000) return 200;
+  if (total <= 5000) return 500;
+  return 1000;
+}
 
 async function writeToDynamoDB(data) {
   let writeCount = 0;
@@ -328,11 +333,12 @@ async function writeToDynamoDB(data) {
       }
     }
 
-    console.log(`  Writing sizes for org ${orgId}: ${tasks.length} entities (orgSize=${org.orgSize}), batch size=${WRITE_BATCH_SIZE}`);
+    const batchSize = getBatchSize(tasks.length);
+    console.log(`  Writing sizes for org ${orgId}: ${tasks.length} entities (orgSize=${org.orgSize}), batch size=${batchSize}`);
 
-    // Run in parallel batches to avoid sequential round-trips
-    for (let i = 0; i < tasks.length; i += WRITE_BATCH_SIZE) {
-      const batch = tasks.slice(i, i + WRITE_BATCH_SIZE);
+    // Run in parallel batches
+    for (let i = 0; i < tasks.length; i += batchSize) {
+      const batch = tasks.slice(i, i + batchSize);
       const results = await Promise.allSettled(batch.map(t => t()));
       for (const r of results) {
         if (r.status === 'fulfilled') {
@@ -342,8 +348,8 @@ async function writeToDynamoDB(data) {
           errorCount++;
         }
       }
-      if ((i + WRITE_BATCH_SIZE) % 250 === 0) {
-        console.log(`  Progress: ${Math.min(i + WRITE_BATCH_SIZE, tasks.length)}/${tasks.length} updates done`);
+      if ((i + batchSize) % 1000 === 0) {
+        console.log(`  Progress: ${Math.min(i + batchSize, tasks.length)}/${tasks.length} updates done`);
       }
     }
   }
